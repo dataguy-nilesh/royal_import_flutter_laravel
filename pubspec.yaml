@@ -38,7 +38,6 @@ dependencies:
   path_provider:
   http: ^0.13.6
   flutter_bloc:
-  awesome_notifications: ^0.7.4
 
 dev_dependencies:
   flutter_test:
