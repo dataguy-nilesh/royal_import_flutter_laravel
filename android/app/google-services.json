@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "527559551124",
+    "project_id": "royal-imports",
+    "storage_bucket": "royal-imports.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:527559551124:android:f89b6663af4d0be0096c81",
+        "android_client_info": {
+          "package_name": "com.royalimports.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "527559551124-co8gi8g8pjpkb9v0inunifkj0m0kbon5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.royalimports.app",
+            "certificate_hash": "17f88823012233227913665e86a5aa68dbc7cb22"
+          }
+        },
+        {
+          "client_id": "527559551124-j0jg2m4jnttifl6f8vs2jaf1ovl13eqk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtBvvQ5_EVOjMNpeJaTI5vpheXI4RDmNI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "527559551124-j0jg2m4jnttifl6f8vs2jaf1ovl13eqk.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "527559551124-ftqo4erpa9sfo2c6apak4bikj9m6bnee.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.royalimports.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

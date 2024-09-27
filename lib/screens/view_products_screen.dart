@@ -1,0 +1,776 @@
+import 'dart:developer';
+
+import 'package:app/constants/strings.dart';
+import 'package:app/cubit/category/category-state.dart';
+import 'package:app/cubit/category/categry-cubit.dart';
+import 'package:app/models/cart-add.dart';
+import 'package:app/models/cart-list.dart';
+import 'package:app/models/cart-remove.dart';
+import 'package:app/models/category-list.dart';
+import 'package:app/models/login.dart';
+import 'package:app/models/product.dart';
+import 'package:app/repository/cart.dart';
+import 'package:app/widgets/loading.dart';
+import 'package:app/widgets/title_widget.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:gap/gap.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../constants/image.dart';
+import '../constants/size_config.dart';
+import '../theme/theme_colors.dart';
+import '../utils/session_manager.dart';
+
+class ProductsListScreen extends StatefulWidget {
+  final bool isSave;
+  const ProductsListScreen({super.key, this.isSave = false});
+
+  @override
+  State<ProductsListScreen> createState() => _ProductsListScreenState();
+}
+
+class _ProductsListScreenState extends State<ProductsListScreen>
+    with SingleTickerProviderStateMixin {
+  List<String> categories = ['Grocery', 'Dairy', 'Frozen'];
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add New Products'),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      body: CenterHighlightTabsWidget(
+        tabList: categories,
+      ),
+    );
+  }
+}
+
+class CenterHighlightTabsWidget extends StatefulWidget {
+  // final Map<String, List<NewsPost>>? highlights;
+  final List<String>? tabList;
+  const CenterHighlightTabsWidget({
+    super.key,
+    this.tabList,
+    // required this.highlights,
+  });
+
+  @override
+  State<CenterHighlightTabsWidget> createState() =>
+      _CenterHighlightTabsWidgetState();
+}
+
+class _CenterHighlightTabsWidgetState extends State<CenterHighlightTabsWidget>
+    with SingleTickerProviderStateMixin {
+  var selectedIndex = 0;
+
+  List<Product> products = [];
+  bool isLoading = true;
+  late TabController _tabController;
+  var tablist = <String>[];
+  final Map<String, List<SubCategory>> subCategories = {};
+
+  String searchTerm = "";
+
+  @override
+  void initState() {
+    tablist.addAll(widget.tabList ?? []);
+    _tabController = TabController(length: tablist.length, vsync: this);
+    _tabController.addListener(() {
+      print("=====> ${_tabController.index}");
+
+      context.read<CategoryCubit>().selectTabIndex(_tabController.index);
+    });
+    widget.tabList?.forEach((element) {});
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  final pageController = PageController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Gap(20),
+        BlocConsumer<CategoryCubit, CategoryState>(listener: (context, state) {
+          if (state is SelectTabIndex) {
+            selectedIndex = state.index;
+          }
+        }, builder: (context, state) {
+          return TabBar(
+            isScrollable: true,
+            controller: _tabController,
+            onTap: (index) {
+              context.read<CategoryCubit>().selectTabIndex(index);
+            },
+
+            indicator: null, // Hide the indicator
+            tabs: tablist.map((category) {
+              int index = tablist.indexOf(category);
+              return Tab(
+                child: Container(
+                  height: 35,
+                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selectedIndex == index ? kPrimaryColor : grey,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    category,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color:
+                          selectedIndex == index ? Colors.white : Colors.black,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+            labelPadding: EdgeInsets.zero,
+            indicatorColor: Colors.transparent,
+
+            padding: EdgeInsets.zero,
+          );
+        }),
+        Expanded(
+            child: TabBarView(
+                controller: _tabController,
+                physics: const NeverScrollableScrollPhysics(),
+                children: tablist
+                    .map((e) => SingleCategoryWidget(
+                          mainCatName: e,
+                          key: UniqueKey(),
+                        ))
+                    .toList())),
+      ],
+    );
+  }
+}
+
+class SingleCategoryWidget extends StatefulWidget {
+  const SingleCategoryWidget({super.key, required this.mainCatName});
+
+  final String mainCatName;
+
+  @override
+  State<SingleCategoryWidget> createState() => _SingleCategoryWidgetState();
+}
+
+class _SingleCategoryWidgetState extends State<SingleCategoryWidget> {
+  List<CategoryData> list = [];
+
+  @override
+  void initState() {
+    super.initState();
+    // Initial data fetching
+    _fetchData();
+  }
+
+  @override
+  void didUpdateWidget(SingleCategoryWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check if the category name has changed
+    if (oldWidget.mainCatName != widget.mainCatName) {
+      _fetchData();
+    }
+  }
+
+  void _fetchData() {
+    log("category Name: ${widget.mainCatName}");
+    context.read<CategoryCubit>().list(widget.mainCatName);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CategoryCubit, CategoryState>(
+        listener: (context, state) {
+      if (state is CategoryLoaded) {
+        if (state.categoryListModel.success!) {
+          list = state.categoryListModel.data!;
+        } else {
+          Fluttertoast.showToast(msg: 'No Data');
+        }
+      } else if (state is CategoryError) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Something went wrong!. Please try again!')));
+      }
+    }, builder: (context, state) {
+      if (state is CategoryLoading) {
+        return const LoadingWidget();
+      }
+      return list.isEmpty
+          ? const Center(child: Text("Empty"))
+          : Column(
+              children: [
+                Expanded(
+                    child: ListView.builder(
+                  itemCount: list.length,
+                  itemBuilder: (context, index) =>
+                      SingleSubCategoryWidget(list[index]),
+                )),
+              ],
+            );
+    });
+  }
+}
+
+class SingleSubCategoryWidget extends StatefulWidget {
+  final CategoryData subCategory;
+  const SingleSubCategoryWidget(this.subCategory, {super.key});
+
+  @override
+  State<SingleSubCategoryWidget> createState() =>
+      _SingleSubCategoryWidgetState();
+}
+
+class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
+  bool subcategoryClicked = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () => setState(() {
+              subcategoryClicked = !subcategoryClicked;
+            }),
+            child: Container(
+              alignment: Alignment.center,
+              height: 40,
+              width: SizeConfig.screenWidth,
+              // padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  boxShadow: subcategoryClicked
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: black.withOpacity(0.1),
+                            offset: const Offset(1, 8),
+                            blurRadius: 10,
+                            spreadRadius: 0.8,
+                          )
+                        ],
+                  color: kPrimaryColor,
+                  borderRadius: BorderRadius.circular(10)),
+              child: Row(
+                children: [
+                  const Gap(20),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: CustomeText(
+                        // text: "Oil",
+                        text: widget.subCategory.categoryName ?? "",
+                        color: white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const Gap(20),
+                ],
+              ),
+            ),
+          ),
+          if (subcategoryClicked) ...[
+            Gap(widget.subCategory.withBrands == null ? 0 : 10),
+            BrandListWidget(subcategory: widget.subCategory),
+          ]
+        ],
+      ),
+    );
+  }
+}
+
+class BrandListWidget extends StatelessWidget {
+  const BrandListWidget({
+    super.key,
+    required this.subcategory,
+  });
+
+  final CategoryData subcategory;
+
+  @override
+  Widget build(BuildContext context) {
+    return subcategory.withBrands != null
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: subcategory.withBrands!
+                .map((e) => BrandsWidget(brand: e))
+                .toList(),
+          )
+        : Card(
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Text("Empty"),
+                ],
+              ),
+            ),
+          );
+    // return StreamBuilder(
+    //   stream: FirebaseFirestore.instance
+    //       .collection("brands")
+    //       .where("subCategory", isEqualTo: subcategory.ref)
+    //       .snapshots(),
+    //   builder: (context, snapshot) {
+    //     if (snapshot.hasData) {
+    //       final brands =
+    //           snapshot.data!.docs.map((e) => Brand.fromMap(e.data())).toList();
+    //       if (brands.isNotEmpty) {
+    //         return Column(
+    //           mainAxisSize: MainAxisSize.min,
+    //           children: brands.map((e) => BrandsWidget(brand: e)).toList(),
+    //         );
+    //       } else {
+    //         return Card(
+    //           child: Padding(
+    //             padding: const EdgeInsets.all(8.0),
+    //             child: Row(
+    //               mainAxisAlignment: MainAxisAlignment.center,
+    //               children: const [
+    //                 Text("Empty"),
+    //               ],
+    //             ),
+    //           ),
+    //         );
+    //       }
+    //     }
+    //     return Container();
+    //   },
+    // );
+  }
+}
+
+class BrandsWidget extends StatefulWidget {
+  final WithBrands brand;
+  const BrandsWidget({
+    super.key,
+    required this.brand,
+  });
+
+  @override
+  State<BrandsWidget> createState() => _BrandsWidgetState();
+}
+
+class _BrandsWidgetState extends State<BrandsWidget> {
+  bool product = false;
+
+  List<Product> products = [];
+  String? userId;
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          onTap: () => setState(() {
+            product = !product;
+          }),
+          child: Container(
+            alignment: Alignment.center,
+            width: SizeConfig.screenWidth * 0.85,
+            height: 35,
+            margin: const EdgeInsets.symmetric(vertical: 3),
+            decoration: BoxDecoration(
+              boxShadow: product
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: black.withOpacity(0.1),
+                        offset: const Offset(1, 8),
+                        blurRadius: 10,
+                        spreadRadius: 0.8,
+                      )
+                    ],
+              color: grey,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: kPrimaryColor, width: 1),
+            ),
+            child: Row(
+              children: [
+                const Gap(20),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: CustomeText(
+                      // text: "Oil",
+                      text: widget.brand.brand ?? "",
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                const Gap(20),
+              ],
+            ),
+          ),
+        ),
+        if (product) ...[
+          widget.brand.withProducts == null
+              ? Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Text("Empty"),
+                      ],
+                    ),
+                  ),
+                )
+              : Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          runSpacing: 10,
+                          spacing: 10,
+                          alignment: WrapAlignment.start,
+                          crossAxisAlignment: WrapCrossAlignment.start,
+                          children: widget.brand.withProducts!
+                              .map((e) => ProductCard(e, key: UniqueKey()))
+                              .toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+          const Gap(10)
+        ]
+      ],
+    );
+  }
+}
+
+class ProductCard extends StatefulWidget {
+  final WithProducts product;
+
+  const ProductCard(
+    this.product, {
+    super.key,
+  });
+
+  @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard> {
+  bool selectedProduct = false;
+
+  @override
+  void initState() {
+    isAvailable();
+    super.initState();
+  }
+
+  isAvailable() async {
+    selectedProduct = await check();
+    setState(() {});
+  }
+
+  Future<bool> check() async {
+    // selectedProduct = widget.product.inCart == 1 ? true : false;
+
+    // log(selectedProduct.toString());
+    // setState(() {});
+    LoginModel loginModel = await SessionManager().getUser();
+    String uid = loginModel.data!.id.toString();
+    CartListModel cartListModel = await CartAPI().list();
+    if (cartListModel.data != null) {
+      log("CartList Length : ${cartListModel.data?.length}");
+      bool value = cartListModel.data!.any((element) =>
+          element.userId.toString() == uid &&
+          element.productId == widget.product.id);
+      return value;
+    } else {
+      return false;
+    }
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        try {
+          if (selectedProduct) {
+            showLoadingWidget(context);
+            RemoveCartModel removeCartModel =
+                await CartAPI().remove(widget.product.id.toString());
+            hideLoadingWidget(context);
+            if (removeCartModel.success == true) {
+              selectedProduct = await check();
+            }
+          } else {
+            LoginModel loginModel = await SessionManager().getUser();
+            String uid = loginModel.data!.id.toString();
+            showLoadingWidget(context);
+            AddCartModel addCartModel = await CartAPI()
+                .add(uid.toString(), widget.product.id.toString());
+            hideLoadingWidget(context);
+            if (addCartModel.success == true) {
+              selectedProduct = await check();
+            }
+          }
+
+          setState(() {});
+        } catch (e) {
+          hideLoadingWidget(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Product not added!')));
+        }
+        setState(() {});
+      },
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        height: 150,
+        width: (SizeConfig.screenWidth * 0.4),
+        decoration: BoxDecoration(
+            color: selectedProduct ? white : grey,
+            borderRadius: BorderRadius.circular(15),
+            border: selectedProduct
+                ? Border.all(color: kPrimaryColor, width: 3)
+                : null,
+            boxShadow: selectedProduct
+                ? null
+                : [
+                    BoxShadow(
+                      color: black.withOpacity(0.1),
+                      offset: const Offset(1, 1),
+                      blurRadius: 2,
+                      spreadRadius: 0.8,
+                    )
+                  ]),
+        child: Stack(
+          children: [
+            Column(
+              // crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.network(
+                        widget.product != null
+                            ? '${APIConst.productImage}${widget.product.image?.replaceAll('"', "")}'
+                            : defualtNoImage,
+                        height: SizeConfig.screenWidth * 0.35,
+                        width: (SizeConfig.screenWidth * 0.35),
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const SizedBox(
+                          height: 80,
+                          width: 80,
+                          child: Icon(Icons.image_not_supported_outlined),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const Gap(10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Gap(10),
+                    Expanded(
+                      child: Center(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: CustomeText(
+                            text: widget.product.desc ?? '',
+                            color: kPrimaryColor,
+                            fontWeight: FontWeight.w700,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Gap(10),
+                  ],
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.topRight,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: selectedProduct ? white : grey,
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(4),
+                  ),
+                ),
+                child: Icon(
+                  selectedProduct
+                      ? Icons.check_box
+                      : Icons.check_box_outline_blank,
+                  color: kPrimaryColor,
+                  size: 28,
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ProductCardWithRef extends StatefulWidget {
+  final DocumentReference ref;
+  const ProductCardWithRef(
+    this.ref, {
+    super.key,
+  });
+
+  @override
+  State<ProductCardWithRef> createState() => _ProductCardWithRefState();
+}
+
+class _ProductCardWithRefState extends State<ProductCardWithRef> {
+  bool selectedProduct = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<DocumentSnapshot<Object?>>(
+      future: widget.ref.get(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final product =
+            Product.fromMap(snapshot.data!.data() as Map<String, dynamic>);
+
+        return InkWell(
+          onTap: () async {
+            setState(() {
+              selectedProduct = !selectedProduct;
+            });
+
+            if (selectedProduct) {
+              FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(SessionManager.userId)
+                  .collection("cart")
+                  .doc(product.id)
+                  .set({"ref": product.ref});
+            } else {
+              FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(SessionManager.userId)
+                  .collection("cart")
+                  .doc(product.id)
+                  .delete();
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            margin: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+                color: selectedProduct ? white : grey,
+                borderRadius: BorderRadius.circular(15),
+                border: selectedProduct
+                    ? Border.all(color: kPrimaryColor, width: 1)
+                    : null,
+                boxShadow: selectedProduct
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: black.withOpacity(0.1),
+                          offset: const Offset(1, 1),
+                          blurRadius: 2,
+                          spreadRadius: 0.8,
+                        )
+                      ]),
+            child: Stack(
+              children: [
+                Column(
+                  // crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            product.image ?? defualtNoImage,
+                            height: 115,
+                            width: 150,
+                            fit: BoxFit.fill,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const SizedBox(
+                              height: 80,
+                              width: 80,
+                              child: Icon(Icons.image_not_supported_outlined),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Gap(10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Gap(10),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: CustomeText(
+                              text: product.name,
+                              color: kPrimaryColor,
+                              fontWeight: FontWeight.w700,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                        const Gap(10),
+                      ],
+                    ),
+                    const Gap(3),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

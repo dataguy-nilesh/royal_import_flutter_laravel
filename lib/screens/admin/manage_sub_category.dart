@@ -1,0 +1,1468 @@
+import 'dart:io';
+import 'package:app/constants/strings.dart';
+import 'package:app/cubit/brand/brand-cubit.dart';
+import 'package:app/cubit/brand/brand-state.dart';
+import 'package:app/cubit/category/category-state.dart';
+import 'package:app/models/category-list.dart';
+import 'package:app/widgets/loading.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:app/constants/image.dart';
+import 'package:app/cubit/category/categry-cubit.dart';
+import 'package:app/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:gap/gap.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../constants/size_config.dart';
+import '../../models/product.dart';
+import '../../theme/theme_colors.dart';
+import '../../widgets/title_widget.dart';
+
+class ManageSubCategory extends StatefulWidget {
+  const ManageSubCategory({super.key});
+
+  @override
+  State<ManageSubCategory> createState() => _ManageSubCategoryState();
+}
+
+class _ManageSubCategoryState extends State<ManageSubCategory>
+    with SingleTickerProviderStateMixin {
+  List<String> categories = ['Grocery', 'Dairy', 'Frozen'];
+
+  final pageController = PageController();
+  late TabController _tabController;
+  var selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: categories.length, vsync: this);
+    _tabController.addListener(() {
+      print("=====> ${_tabController.index}");
+
+      context.read<CategoryCubit>().selectTabIndex(_tabController.index);
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Manage Products"),
+      ),
+      body: Column(
+        children: [
+          const Gap(10),
+          BlocConsumer<CategoryCubit, CategoryState>(
+              listener: (context, state) {
+            if (state is SelectTabIndex) {
+              selectedIndex = state.index;
+            }
+          }, builder: (context, state) {
+            return TabBar(
+              isScrollable: true,
+              controller: _tabController,
+              onTap: (index) {
+                context.read<CategoryCubit>().selectTabIndex(index);
+              },
+
+              indicator: null, // Hide the indicator
+              tabs: categories.map((category) {
+                int index = categories.indexOf(category);
+                return Tab(
+                  child: Container(
+                    height: 35,
+                    padding: const EdgeInsets.symmetric(horizontal: 30),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selectedIndex == index ? kPrimaryColor : grey,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      category,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: selectedIndex == index
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+              labelPadding: EdgeInsets.zero,
+              indicatorColor: Colors.transparent,
+
+              padding: EdgeInsets.zero,
+            );
+          }),
+          Expanded(
+              child: TabBarView(
+                  controller: _tabController,
+                  children: categories
+                      .map((e) => SingleCategoryWidget(
+                            mainCatName: e,
+                            key: UniqueKey(),
+                          ))
+                      .toList())),
+          // SingleChildScrollView(
+          //   scrollDirection: Axis.horizontal,
+          //   child: Row(
+          //     children: categories
+          //         .map(
+          //           (e) => InkWell(
+          //             onTap: () => setState(() {
+          //               // selectedIndex = tablist.indexOf(e);
+          //               pageController.animateToPage(
+          //                 categories.indexOf(e),
+          //                 duration: const Duration(milliseconds: 600),
+          //                 curve: Curves.easeIn,
+          //               );
+          //             }),
+          //             child: Container(
+          //               height: 35,
+          //               padding: const EdgeInsets.symmetric(horizontal: 30),
+          //               margin: const EdgeInsets.symmetric(horizontal: 4),
+          //               alignment: Alignment.center,
+          //               decoration: BoxDecoration(
+          //                   color: selectedIndex == categories.indexOf(e)
+          //                       ? kPrimaryColor
+          //                       : grey,
+          //                   borderRadius: BorderRadius.circular(10)),
+          //               child: Text(
+          //                 e,
+          //                 style: TextStyle(
+          //                   fontSize: 18,
+          //                   fontWeight: FontWeight.w500,
+          //                   color: selectedIndex == categories.indexOf(e)
+          //                       ? white
+          //                       : black,
+          //                 ),
+          //               ),
+          //             ),
+          //           ),
+          //         )
+          //         .toList(),
+          //   ),
+          // ),
+          // const Gap(15),
+          // Expanded(
+          //   child: PageView.builder(
+          //     controller: pageController,
+          //     onPageChanged: (index) => setState(() {
+          //       selectedIndex = index;
+          //     }),
+          //     itemBuilder: (context, index) {
+          //       return SingleCategoryWidget(
+          //         mainCatName: categories[index],
+          //         key: UniqueKey(),
+          //       );
+          //     },
+          //     itemCount: categories.length,
+          //   ),
+          // ),
+          const Gap(10),
+        ],
+      ),
+    );
+  }
+}
+
+class SingleCategoryWidget extends StatefulWidget {
+  const SingleCategoryWidget({super.key, required this.mainCatName});
+
+  final String mainCatName;
+
+  @override
+  State<SingleCategoryWidget> createState() => _SingleCategoryWidgetState();
+}
+
+class _SingleCategoryWidgetState extends State<SingleCategoryWidget> {
+  @override
+  void initState() {
+    context.read<CategoryCubit>().list(widget.mainCatName);
+    super.initState();
+  }
+
+  List<CategoryData> list = [];
+  final Map<String, bool> expandedSubcategories = {};
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CategoryCubit, CategoryState>(
+        listener: (context, state) {
+      // if (state is AddCategoryLoaded) {
+      //   Navigator.pop(context);
+      //   if (state.questionCategoryModel.success!) {
+      //     Fluttertoast.showToast(
+      //         msg: state.questionCategoryModel.message.toString());
+      //   }
+      // } else if (state is AddCategoryError) {
+      //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      //       content: Text('Something went wrong!. Please try again!')));
+      // }
+      if (state is CategoryLoaded) {
+        if (state.categoryListModel.success!) {
+          list = state.categoryListModel.data!;
+        } else {
+          Fluttertoast.showToast(msg: 'No Data');
+        }
+      } else if (state is CategoryError) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Something went wrong!. Please try again!')));
+      } else if (state is UpdateCategoryListLoading) {
+      } else if (state is UpdateCategoryListLoaded) {
+        if (state.categoryListModel.success!) {
+          list = state.categoryListModel.data!;
+        }
+      } else if (state is UpdateCategoryListError) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Something went wrong!. Please try again!')));
+      } else if (state is DeleteCategoryLoading) {
+      } else if (state is DeleteCategoryLoaded) {
+        if (state.deleteModel.success!) {
+          context.read<CategoryCubit>().updatedList(widget.mainCatName);
+        }
+      } else if (state is DeleteCategoryError) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Something went wrong!. Please try again!')));
+      }
+    }, builder: (context, state) {
+      if (state is CategoryLoading) {
+        return const LoadingWidget();
+      }
+      return Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              itemCount: list.length,
+              itemBuilder: (context, index) => SingleSubCategoryWidget(
+                list[index],
+                key: UniqueKey(),
+                isExpanded:
+                    expandedSubcategories[list[index].id.toString()] ?? false,
+                onExpandToggle: () {
+                  setState(() {
+                    expandedSubcategories[list[index].id.toString()] =
+                        !(expandedSubcategories[list[index].id.toString()] ??
+                            false);
+                  });
+                },
+              ),
+            ),
+          ),
+          // Expanded(
+          //   child: StreamBuilder(
+          //     stream: FirebaseFirestore.instance
+          //         .collection('sub_categories')
+          //         .where("main_category", isEqualTo: widget.mainCatName)
+          //         .snapshots(),
+          //     builder: (context, snapshot) {
+          //       if (snapshot.hasData) {
+          //         final list = snapshot.data!.docs
+          //             .map((e) => SubCategory.fromDocument(e))
+          //             .toList();
+
+          //         return ListView.builder(
+          //           itemCount: list.length,
+          //           itemBuilder: (context, index) => SingleSubCategoryWidget(
+          //             list[index],
+          //             key: UniqueKey(),
+          //           ),
+          //         );
+          //       }
+          //       return Container();
+          //     },
+          //   ),
+          // ),
+          const Gap(10),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: OutlinedButton(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => AddSubCategoryDialog(
+                    subCategory: SubCategory(mainCategory: widget.mainCatName),
+                  ),
+                );
+              },
+              child: const Text("Add Subcategory"),
+            ),
+          )
+        ],
+      );
+    });
+  }
+}
+
+class SingleSubCategoryWidget extends StatefulWidget {
+  final CategoryData subCategory;
+  final bool isExpanded;
+  final VoidCallback onExpandToggle;
+  const SingleSubCategoryWidget(this.subCategory,
+      {super.key, required this.isExpanded, required this.onExpandToggle});
+
+  @override
+  State<SingleSubCategoryWidget> createState() =>
+      _SingleSubCategoryWidgetState();
+}
+
+class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
+  bool subcategoryClicked = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      child: Column(
+        children: [
+          InkWell(
+            // onTap: () => setState(() {
+            //   subcategoryClicked = !subcategoryClicked;
+            // }),
+            onTap: widget.onExpandToggle,
+            child: Container(
+              alignment: Alignment.center,
+              height: 40,
+              width: SizeConfig.screenWidth,
+              // padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  boxShadow: subcategoryClicked
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: black.withOpacity(0.1),
+                            offset: const Offset(1, 8),
+                            blurRadius: 10,
+                            spreadRadius: 0.8,
+                          )
+                        ],
+                  color: kPrimaryColor,
+                  borderRadius: BorderRadius.circular(10)),
+              child: Row(
+                children: [
+                  const Gap(10),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: CustomeText(
+                        // text: "Oil",
+                        text: widget.subCategory.categoryName ?? "",
+                        color: white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const Gap(10),
+                  InkWell(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => AddSubCategoryDialog(
+                          subCategory: SubCategory(
+                              mainCategory:
+                                  widget.subCategory.categoryType ?? '',
+                              name: widget.subCategory.categoryName ?? '',
+                              id: widget.subCategory.id.toString()),
+                        ),
+                      );
+                    },
+                    child: const Icon(Icons.edit, color: white),
+                  ),
+                  const Gap(10),
+                  InkWell(
+                    onTap: () {
+                      showDeleteDialog(
+                        context: context,
+                        title: "Delete Subcategory?",
+                        subtitle:
+                            "Are you sure you want to delete subcategory? All Products and Brand under this Subcategory will be deleted!",
+                        onYesPressed: () async {
+                          context
+                              .read<CategoryCubit>()
+                              .delete(widget.subCategory.id.toString());
+                        },
+                      );
+                    },
+                    child: const Icon(Icons.delete, color: white),
+                  ),
+                  const Gap(10)
+                ],
+              ),
+            ),
+          ),
+          if (widget.isExpanded) ...[
+            const Gap(10),
+            BrandListWidget(
+              subcategory: widget.subCategory,
+              key: UniqueKey(),
+            ),
+            const Gap(10),
+            BlocListener<BrandCubit, BrandState>(
+              listener: (context, state) {
+                if (state is AddBrandLoading) {
+                  showDialog(
+                      context: context,
+                      useSafeArea: true,
+                      barrierDismissible: false,
+                      builder: (_) => const LoadingWidget());
+                } else if (state is AddBrandLoaded) {
+                  Navigator.pop(context);
+                  if (state.addBrandModel.success!) {
+                    context.read<CategoryCubit>().updatedList(
+                        widget.subCategory.categoryType.toString());
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(state.addBrandModel.message.toString())));
+                  }
+                } else if (state is AddBrandError) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content:
+                          Text('Something went wrong. Please try again!')));
+                } else if (state is UpdateBrandLoading) {
+                  showDialog(
+                      context: context,
+                      useSafeArea: true,
+                      barrierDismissible: false,
+                      builder: (_) => const LoadingWidget());
+                } else if (state is UpdateBrandLoaded) {
+                  Navigator.pop(context);
+                  if (state.updateBrandModel.success!) {
+                    context.read<CategoryCubit>().updatedList(
+                        widget.subCategory.categoryType.toString());
+                  }
+                } else if (state is UpdateBrandError) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content:
+                          Text('Something went wrong. Please try again!')));
+                } else if (state is DeleteBrandLoading) {
+                  // Navigator.pop(context);
+                  showDialog(
+                      context: context,
+                      useSafeArea: true,
+                      barrierDismissible: false,
+                      builder: (_) => const LoadingWidget());
+                } else if (state is DeleteBrandLoaded) {
+                  Navigator.pop(context);
+                  if (state.deleteBrandModel.success!) {
+                    context.read<CategoryCubit>().updatedList(
+                        widget.subCategory.categoryType.toString());
+                  }
+                } else if (state is DeleteBrandError) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content:
+                          Text('Something went wrong. Please try again!')));
+                } else if (state is AddProductLoading) {
+                  showDialog(
+                      context: context,
+                      useSafeArea: true,
+                      barrierDismissible: false,
+                      builder: (_) => const LoadingWidget());
+                } else if (state is AddProductLoaded) {
+                  Navigator.pop(context);
+                  if (state.addProductModel.success == true) {
+                    context.read<CategoryCubit>().updatedList(
+                        widget.subCategory.categoryType.toString());
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content:
+                            Text(state.addProductModel.message.toString())));
+                  }
+                } else if (state is AddBrandError) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content:
+                          Text('Something went wrong. Please try again!')));
+                } else if (state is DeleteProductLoading) {
+                  showLoadingWidget(context);
+                } else if (state is DeleteProductLoaded) {
+                  Navigator.pop(context);
+                  if (state.productDeleteModel.success == true) {
+                    context.read<CategoryCubit>().updatedList(
+                        widget.subCategory.categoryType.toString());
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content:
+                            Text(state.productDeleteModel.message.toString())));
+                  }
+                } else if (state is DeleteProductError) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content:
+                          Text('Something went wrong. Please try again!')));
+                } else if (state is UpdateProductLoading) {
+                  showDialog(
+                      context: context,
+                      useSafeArea: true,
+                      barrierDismissible: false,
+                      builder: (_) => const LoadingWidget());
+                } else if (state is UpdateProductLoaded) {
+                  Navigator.pop(context);
+                  if (state.updateProductModel.success == true) {
+                    context.read<CategoryCubit>().updatedList(
+                        widget.subCategory.categoryType.toString());
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content:
+                            Text(state.updateProductModel.message.toString())));
+                  }
+                } else if (state is UpdateBrandError) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content:
+                          Text('Something went wrong. Please try again!')));
+                }
+              },
+              child: OutlinedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => AddBrandDialog(
+                        brand: WithBrands(categoryId: widget.subCategory.id)),
+                  );
+                },
+                child: const Text("Add Brand"),
+              ),
+            ),
+          ]
+          // InkWell(
+          //   onTap: () => setState(() {
+          //     subcategoryClicked = !subcategoryClicked;
+          //   }),
+          //   child: Container(
+          //     alignment: Alignment.center,
+          //     height: 40,
+          //     width: SizeConfig.screenWidth,
+          //     // padding: const EdgeInsets.all(10),
+          //     decoration: BoxDecoration(
+          //         boxShadow: subcategoryClicked
+          //             ? null
+          //             : [
+          //                 BoxShadow(
+          //                   color: black.withOpacity(0.1),
+          //                   offset: const Offset(1, 8),
+          //                   blurRadius: 10,
+          //                   spreadRadius: 0.8,
+          //                 )
+          //               ],
+          //         color: kPrimaryColor,
+          //         borderRadius: BorderRadius.circular(10)),
+          //     child: Row(
+          //       children: [
+          //         const Gap(10),
+          //         Expanded(
+          //           child: SingleChildScrollView(
+          //             scrollDirection: Axis.horizontal,
+          //             child: CustomeText(
+          //               // text: "Oil",
+          //               text: widget.subCategory.categoryName ?? "",
+          //               color: white,
+          //               fontSize: 18,
+          //               fontWeight: FontWeight.w700,
+          //               textAlign: TextAlign.center,
+          //             ),
+          //           ),
+          //         ),
+          //         const Gap(10),
+          //         InkWell(
+          //           onTap: () {
+          //             // showDialog(
+          //             //   context: context,
+          //             //   builder: (context) => AddSubCategoryDialog(
+          //             //     subCategory: widget.subCategory,
+          //             //   ),
+          //             // );
+          //           },
+          //           child: const Icon(Icons.edit, color: white),
+          //         ),
+          //         const Gap(10),
+          //         InkWell(
+          //           onTap: () {
+          //             // showDeleteDialog(
+          //             //   context: context,
+          //             //   title: "Delete Subcategory?",
+          //             //   subtitle:
+          //             //       "Are you sure you want to delete subcategory? All Products and Brand under this Subcategory will be deleted!",
+          //             //   onYesPressed: () async {
+          //             //     await FirebaseFirestore.instance
+          //             //         .collection("products")
+          //             //         .where("sub_category_name",
+          //             //             isEqualTo: widget.subCategory.ref)
+          //             //         .get()
+          //             //         .then((value) async {
+          //             //       for (var doc in value.docs) {
+          //             //         final prod = Product.fromMap(doc.data());
+          //             //         prod.brandRef.delete();
+          //             //         await doc.reference.delete();
+          //             //       }
+
+          //             //       widget.subCategory.ref.delete();
+          //             //     });
+
+          //             //     FirebaseFirestore.instance
+          //             //         .collection("brands")
+          //             //         .where("subCategory",
+          //             //             isEqualTo: widget.subCategory.ref)
+          //             //         .get()
+          //             //         .then((value) async {
+          //             //       for (var doc in value.docs) {
+          //             //         await doc.reference.delete();
+          //             //       }
+          //             //       widget.subCategory.ref.delete();
+          //             //     });
+          //             //   },
+          //             // );
+          //           },
+          //           child: const Icon(Icons.delete, color: white),
+          //         ),
+          //         const Gap(10)
+          //       ],
+          //     ),
+          //   ),
+          // ),
+          // if (subcategoryClicked) ...[
+          //   const Gap(10),
+          //   // BrandListWidget(
+          //   //   subcategory: widget.subCategory,
+          //   //   key: UniqueKey(),
+          //   // ),
+          //   const Gap(10),
+          //   OutlinedButton(
+          //     onPressed: () {
+          //       // showDialog(
+          //       //   context: context,
+          //       //   builder: (context) => AddBrandDialog(
+          //       //       brand: Brand(subCategory: widget.subCategory.ref)),
+          //       // );
+          //     },
+          //     child: const Text("Add Brand"),
+          //   ),
+          // ]
+        ],
+      ),
+    );
+  }
+}
+
+class BrandListWidget extends StatefulWidget {
+  const BrandListWidget({
+    super.key,
+    required this.subcategory,
+  });
+
+  final CategoryData subcategory;
+
+  @override
+  State<BrandListWidget> createState() => _BrandListWidgetState();
+}
+
+class _BrandListWidgetState extends State<BrandListWidget> {
+  final Map<String, bool> expandedSubcategories = {};
+  @override
+  Widget build(BuildContext context) {
+    return widget.subcategory.withBrands != null
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: widget.subcategory.withBrands!
+                .map((e) => BrandsWidget(
+                      brand: e,
+                      isExpanded:
+                          expandedSubcategories[e.id.toString()] ?? false,
+                      onExpandToggle: () {
+                        setState(() {
+                          expandedSubcategories[e.id.toString()] =
+                              !(expandedSubcategories[e.id.toString()] ??
+                                  false);
+                        });
+                      },
+                      onProductAdded: () {
+                        expandedSubcategories[e.id.toString()] = true;
+                      },
+                    ))
+                .toList(),
+          )
+        : const SizedBox();
+  }
+}
+
+class AddSubCategoryDialog extends StatefulWidget {
+  final SubCategory subCategory;
+  const AddSubCategoryDialog({super.key, required this.subCategory});
+
+  @override
+  State<AddSubCategoryDialog> createState() => _AddSubCategoryDialogState();
+}
+
+class _AddSubCategoryDialogState extends State<AddSubCategoryDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    _controller.text = widget.subCategory.name ?? "";
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.subCategory.name != null
+                  ? "Edit Subcategory"
+                  : "Add Subcategory",
+              style: context.titleLarge,
+            ),
+            const Gap(10),
+            TextField(
+              maxLength: 30,
+              controller: _controller,
+              decoration: const InputDecoration(hintText: "SubCategory Name"),
+            ),
+            const Gap(10),
+            SizedBox(
+              width: 300,
+              child: Row(
+                children: [
+                  Expanded(
+                      child: OutlinedButton(
+                          onPressed: Navigator.of(context).pop,
+                          child: const Text("Cancel"))),
+                  const Gap(10),
+                  Expanded(
+                    child: BlocListener<CategoryCubit, CategoryState>(
+                      listener: (context, state) {
+                        if (state is AddCategoryLoaded) {
+                          Navigator.pop(context);
+                          if (state.questionCategoryModel.success!) {
+                            // Fluttertoast.showToast(
+                            //     msg: state.questionCategoryModel.message
+                            //         .toString());
+                            context
+                                .read<CategoryCubit>()
+                                .updatedList(widget.subCategory.mainCategory);
+                          }
+                        } else if (state is AddCategoryError) {
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                              content: Text(
+                                  'Something went wrong!. Please try again!')));
+                        } else if (state is UpdateCategoryLoaded) {
+                          Navigator.pop(context);
+                          context
+                              .read<CategoryCubit>()
+                              .updatedList(widget.subCategory.mainCategory);
+                        } else if (state is UpdateCategoryError) {
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                              content: Text(
+                                  'Something went wrong!. Please try again!')));
+                        }
+                      },
+                      child: OutlinedButton(
+                        onPressed: () {
+                          if (_controller.text.trim().isNotEmpty) {
+                            print(widget.subCategory.mainCategory);
+                            final sub = widget.subCategory.copyWith(
+                              name: _controller.text,
+                            );
+                            // FocusScope.of(context).unfocus();
+                            _addSubCategory(sub);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Error! Add  SubCategory Name!"),
+                              ),
+                            );
+                          }
+                        },
+                        style: OutlinedButton.styleFrom().copyWith(
+                          backgroundColor:
+                              const MaterialStatePropertyAll(kPrimaryColor),
+                          foregroundColor:
+                              const MaterialStatePropertyAll(white),
+                        ),
+                        child: Text(
+                            widget.subCategory.name != null ? "Update" : "Add"),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addSubCategory(SubCategory subcat) async {
+    FocusScope.of(context).unfocus();
+    if (widget.subCategory.name != null) {
+      context.read<CategoryCubit>().update(subcat.id,
+          {'category_name': subcat.name, 'category_type': subcat.mainCategory});
+    } else {
+      context.read<CategoryCubit>().add(
+          {'category_name': subcat.name, 'category_type': subcat.mainCategory});
+    }
+  }
+}
+
+class AddBrandDialog extends StatefulWidget {
+  final WithBrands brand;
+  const AddBrandDialog({
+    super.key,
+    required this.brand,
+  });
+
+  @override
+  State<AddBrandDialog> createState() => _AddBrandDialogState();
+}
+
+class _AddBrandDialogState extends State<AddBrandDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    _controller.text = widget.brand.brand ?? "";
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.brand.brand != null ? "Edit Brand" : "Add Brand",
+              style: context.titleLarge,
+            ),
+            const Gap(10),
+            TextField(
+              maxLength: 30,
+              controller: _controller,
+              decoration: const InputDecoration(hintText: "Brand Name"),
+            ),
+            const Gap(10),
+            SizedBox(
+              width: 300,
+              child: Row(
+                children: [
+                  Expanded(
+                      child: OutlinedButton(
+                          onPressed: Navigator.of(context).pop,
+                          child: const Text("Cancel"))),
+                  const Gap(10),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        if (_controller.text.trim().isNotEmpty) {
+                          if (widget.brand.brand != null) {
+                            Navigator.pop(context);
+                            context.read<BrandCubit>().update(
+                                widget.brand.id.toString(), {
+                              'brand': _controller.text,
+                              'category_id': widget.brand.categoryId.toString()
+                            });
+                          } else {
+                            _addBrand(WithBrands(
+                                categoryId: widget.brand.categoryId,
+                                brand: _controller.text));
+                          }
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Error! Add  Brands Name!"),
+                            ),
+                          );
+                        }
+                      },
+                      style: OutlinedButton.styleFrom().copyWith(
+                        backgroundColor:
+                            const MaterialStatePropertyAll(kPrimaryColor),
+                        foregroundColor: const MaterialStatePropertyAll(white),
+                      ),
+                      child:
+                          Text(widget.brand.brand != null ? "Update" : "Add"),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addBrand(WithBrands brand) async {
+    Navigator.pop(context);
+
+    context.read<BrandCubit>().add(
+        {'brand': brand.brand, 'category_id': brand.categoryId.toString()});
+  }
+}
+
+class BrandsWidget extends StatefulWidget {
+  final WithBrands brand;
+  final bool isExpanded;
+  final VoidCallback onExpandToggle;
+  final VoidCallback onProductAdded;
+  const BrandsWidget(
+      {super.key,
+      required this.brand,
+      required this.isExpanded,
+      required this.onExpandToggle,
+      required this.onProductAdded});
+
+  @override
+  State<BrandsWidget> createState() => _BrandsWidgetState();
+}
+
+class _BrandsWidgetState extends State<BrandsWidget> {
+  bool product = false;
+  int? id;
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          // onTap: () => setState(() {
+          //   product = !product;
+          // }),
+
+          onTap: widget.onExpandToggle,
+          // onTap: () =>
+          //     context.read<BrandCubit>().expand(widget.brand.id!, !product),
+          child: Container(
+            alignment: Alignment.center,
+            width: SizeConfig.screenWidth * 0.85,
+            height: 35,
+            margin: const EdgeInsets.symmetric(vertical: 3),
+            decoration: BoxDecoration(
+              boxShadow: widget.isExpanded
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: black.withOpacity(0.1),
+                        offset: const Offset(1, 8),
+                        blurRadius: 10,
+                        spreadRadius: 0.8,
+                      )
+                    ],
+              color: grey,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: kPrimaryColor, width: 1),
+            ),
+            child: Row(
+              children: [
+                const Gap(10),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: CustomeText(
+                      text: widget.brand.brand ?? "",
+                      color: black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                const Gap(10),
+                InkWell(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AddBrandDialog(
+                        brand: widget.brand,
+                      ),
+                    );
+                  },
+                  child: const Icon(
+                    Icons.edit,
+                    color: kPrimaryColor,
+                    size: 18,
+                  ),
+                ),
+                const Gap(10),
+                InkWell(
+                  onTap: () {
+                    showDeleteDialog(
+                      context: context,
+                      title: "Delete Brand?",
+                      subtitle:
+                          "Are you sure you want to delete subcategory? All Products  under this Brand will be deleted!",
+                      onYesPressed: () async {
+                        context
+                            .read<BrandCubit>()
+                            .delete(widget.brand.id.toString());
+                      },
+                    );
+                  },
+                  child: const Icon(
+                    Icons.delete,
+                    color: kPrimaryColor,
+                    size: 18,
+                  ),
+                ),
+                const Gap(10)
+              ],
+            ),
+          ),
+        ),
+        // BlocConsumer<BrandCubit, BrandState>(
+        //   listener: (context, state) {
+        //     log(state.toString());
+        //     if (state is ExpandProduct) {
+        //       id = state.index;
+        //       product = state.expand;
+        //       log(id.toString());
+        //       log(product.toString());
+        //     }
+        //   },
+        //   builder: (context, state) {
+        //     if (product) {
+        //       return SizedBox(
+        //         height: 150,
+        //         child: ListView(
+        //           scrollDirection: Axis.horizontal,
+        //           children: [
+        //             InkWell(
+        //               onTap: () {
+        //                 showDialog(
+        //                   context: context,
+        //                   builder: (context) => AddProductDialogWidget(
+        //                     withBrands: widget.brand,
+        //                     onSuccess: () {
+        //                       // Call the callback to notify the parent
+        //                       widget.onProductAdded();
+        //                     },
+        //                   ),
+        //                 );
+        //               },
+        //               child: Card(
+        //                 child: Padding(
+        //                   padding: const EdgeInsets.symmetric(horizontal: 10),
+        //                   child: Column(
+        //                     mainAxisAlignment: MainAxisAlignment.center,
+        //                     children: const [
+        //                       Icon(Icons.add),
+        //                       Gap(10),
+        //                       Text("Add Product")
+        //                     ],
+        //                   ),
+        //                 ),
+        //               ),
+        //             ),
+
+        //             if (widget.brand.withProducts != null)
+        //               ...widget.brand.withProducts!.reversed
+        //                   .map((e) => ProductCard(
+        //                         e,
+        //                         key: UniqueKey(),
+        //                         withBrands: widget.brand,
+        //                         onSuccess: () {
+        //                           // Call the callback to notify the parent
+        //                           widget.onProductAdded();
+        //                         },
+        //                       ))
+        //                   .toList()
+
+        //             // ...widget.brand.withProducts.reversed
+        //             //     .map((e) => ProductCard(e, key: UniqueKey()))
+        //             //     .toList()
+        //           ],
+        //         ),
+        //       );
+        //     }
+        //     return const SizedBox();
+        //   },
+        // ),
+        if (widget.isExpanded)
+          SizedBox(
+            height: 150,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                InkWell(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AddProductDialogWidget(
+                        withBrands: widget.brand,
+                        onSuccess: () {
+                          // Call the callback to notify the parent
+                          widget.onProductAdded();
+                        },
+                      ),
+                    );
+                  },
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.add),
+                          Gap(10),
+                          Text("Add Product")
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                if (widget.brand.withProducts != null)
+                  ...widget.brand.withProducts!.reversed
+                      .map((e) => ProductCard(
+                            e,
+                            key: UniqueKey(),
+                            withBrands: widget.brand,
+                            onSuccess: () {
+                              // Call the callback to notify the parent
+                              widget.onProductAdded();
+                            },
+                          ))
+                      .toList()
+
+                // ...widget.brand.withProducts.reversed
+                //     .map((e) => ProductCard(e, key: UniqueKey()))
+                //     .toList()
+              ],
+            ),
+          )
+      ],
+    );
+  }
+}
+
+class AddProductDialogWidget extends StatefulWidget {
+  final WithProducts? product;
+  final WithBrands withBrands;
+  final VoidCallback onSuccess;
+  const AddProductDialogWidget({
+    super.key,
+    this.product,
+    required this.withBrands,
+    required this.onSuccess,
+  });
+
+  @override
+  State<AddProductDialogWidget> createState() => _AddProductDialogWidgetState();
+}
+
+class _AddProductDialogWidgetState extends State<AddProductDialogWidget> {
+  var productController = TextEditingController();
+  File? file;
+  WithProducts? product;
+
+  @override
+  void initState() {
+    if (widget.product != null) {
+      product = widget.product!;
+      productController.text = product?.desc ?? '';
+    }
+
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.8, // Set max height
+          minWidth: MediaQuery.of(context).size.width * 0.8, // Set min width
+        ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text("  ${widget.product != null ? "Edit" : "Add"} Product"),
+                const Gap(10),
+                InkWell(
+                  onTap: () async {
+                    final xFile = await ImagePicker().pickImage(
+                      source: ImageSource.gallery,
+                      imageQuality: 30,
+                      maxHeight: 512,
+                      maxWidth: 512,
+                    );
+
+                    setState(() {
+                      if (xFile?.path.isNotEmpty ?? false) {
+                        file = File(xFile!.path);
+                      }
+                    });
+                  },
+                  child: SizedBox(
+                    height: 120,
+                    width: 120,
+                    child: file != null
+                        ? Image.file(
+                            file!,
+                            fit: BoxFit.cover,
+                          )
+                        : Image.network(
+                            widget.product != null
+                                ? '${APIConst.productImage}${widget.product?.image?.replaceAll('"', '')}'
+                                : defualtNoImage,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const SizedBox(
+                              height: 80,
+                              width: 80,
+                              child: Icon(Icons.image_not_supported_outlined),
+                            ),
+                          ),
+                  ),
+                ),
+                const Gap(20),
+                TextField(
+                  maxLength: 30,
+                  controller: productController,
+                  decoration:
+                      const InputDecoration(label: Text("Product Name")),
+                ),
+                const Gap(10),
+                OutlinedButton(
+                  onPressed: widget.product != null ? update : _addProduct,
+                  child: Text(widget.product != null ? "Update" : "Save"),
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  update() {
+    if (productController.text.trim().isEmpty) {
+      Fluttertoast.showToast(msg: "Add Product Name");
+    } else {
+      context.read<BrandCubit>().updateProduct(
+          widget.product!.id.toString(),
+          widget.product!.categoryId.toString(),
+          widget.product!.brandIDs.toString(),
+          file,
+          productController.text);
+      Navigator.pop(context);
+    }
+  }
+
+  void _addProduct() async {
+    if (productController.text.trim().isEmpty) {
+      Fluttertoast.showToast(msg: "Add Product Name");
+      return;
+    } else if (file == null) {
+      Fluttertoast.showToast(msg: 'Please upload product image');
+    } else {
+      context.read<BrandCubit>().addProduct(
+          widget.withBrands.categoryId.toString(),
+          widget.withBrands.id.toString(),
+          file,
+          productController.text);
+      widget.onSuccess();
+      Navigator.pop(context);
+    }
+    // var productImageUrl = product.image ?? defualtNoImage;
+    // showLoadingDialog(context: context);
+    // if (file != null) {
+    //   try {
+    //     final imageName = DateTime.now().millisecondsSinceEpoch.toString();
+    //     final storageRef =
+    //         FirebaseStorage.instance.ref().child('images/$imageName.jpg');
+    //     final uploadTask = storageRef.putFile(file!);
+    //     final snapshot = await uploadTask.whenComplete(() {});
+
+    //     // Get the download URL of the uploaded image
+    //     final downloadUrl = await snapshot.ref.getDownloadURL();
+    //     productImageUrl = downloadUrl;
+    //   } catch (e) {
+    //     Fluttertoast.showToast(msg: "Failed to Upload Image! Try Again!");
+    //     hideLoadingDialog(context: context);
+    //     return;
+    //   }
+    // }
+    // if (mounted) hideLoadingDialog(context: context);
+    // if (mounted) Navigator.pop(context);
+  }
+}
+
+class ProductCard extends StatelessWidget {
+  final WithProducts product;
+  final WithBrands withBrands;
+  final VoidCallback onSuccess;
+  const ProductCard(this.product,
+      {super.key, required this.withBrands, required this.onSuccess});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        showDialog(
+          context: context,
+          builder: (context) => AddProductDialogWidget(
+            product: product,
+            withBrands: withBrands,
+            onSuccess: onSuccess,
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.all(4),
+        width: 120,
+        decoration: BoxDecoration(
+          color: white,
+          borderRadius: BorderRadius.circular(4),
+          boxShadow: [
+            BoxShadow(
+              color: black.withOpacity(0.1),
+              offset: const Offset(1, 1),
+              blurRadius: 2,
+              spreadRadius: 0.8,
+            )
+          ],
+        ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(4.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.network(
+                          product.image != null
+                              ? '${APIConst.productImage}${product.image?.replaceAll('"', "")}'
+                              : defualtNoImage,
+                          height: 115,
+                          width: 110,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const SizedBox(
+                            height: 80,
+                            width: 80,
+                            child: Icon(Icons.image_not_supported_outlined),
+                          ),
+                          fit: BoxFit.fill,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Gap(10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Gap(10),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: CustomeText(
+                            text: product.desc ?? '',
+                            color: kPrimaryColor,
+                            fontWeight: FontWeight.w700,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                      const Gap(10),
+                    ],
+                  ),
+                  const Gap(3),
+                ],
+              ),
+            ),
+            Positioned(
+              right: 2,
+              top: 2,
+              child: InkWell(
+                onTap: () => showDeleteDialog(
+                  context: context,
+                  title: "Delete Product!",
+                  subtitle: "Are you sure you want to delete Product?",
+                  onYesPressed: () {
+                    context
+                        .read<BrandCubit>()
+                        .deleteProduct(product.id.toString());
+                  },
+                ),
+                child: const CircleAvatar(
+                  radius: 10,
+                  child: Icon(
+                    Icons.close,
+                    color: white,
+                    size: 12,
+                  ),
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void showDeleteDialog({
+  required BuildContext context,
+  required String title,
+  required String subtitle,
+  required void Function() onYesPressed,
+}) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text(subtitle),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: const Text('No'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              onYesPressed();
+            },
+            child: const Text('Yes'),
+          ),
+        ],
+      );
+    },
+  );
+}
