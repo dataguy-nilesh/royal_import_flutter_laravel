@@ -6,6 +6,7 @@ import 'package:app/cubit/cart/cart-state.dart';
 import 'package:app/cubit/order/order-cubit.dart';
 import 'package:app/cubit/order/order-state.dart';
 import 'package:app/models/add-remove-qty.dart';
+import 'package:app/models/order-list.dart';
 import 'package:app/models/product.dart';
 import 'package:app/models/regular_order_list.dart';
 import 'package:app/repository/order.dart';
@@ -107,6 +108,7 @@ class _AddUpdateOrderScreenState extends State<AddUpdateOrderScreen> {
                 } else if (state is AddOrderLoaded) {
                   hideLoadingWidget(context);
                   if (state.addOrderModel.success == true) {
+                    log(state.addOrderModel.toJson().toString());
                     successfulOrderPlaced(context);
                   }
                 } else if (state is AddOrderError) {
@@ -689,3 +691,4 @@ class _ProductWStateRef extends State<ProductWRef> {
     );
   }
 }
+

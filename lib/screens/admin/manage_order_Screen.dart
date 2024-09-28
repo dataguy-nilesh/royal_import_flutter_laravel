@@ -38,7 +38,7 @@ class _ManagerOrderScreenState extends State<ManagerOrderScreen>
         backgroundColor: kPrimaryColor,
         foregroundColor: white,
         title: const Text(
-          'Manage Order',
+          'Manage Orders',
           style: TextStyle(color: white),
         ),
       ),

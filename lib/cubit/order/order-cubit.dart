@@ -7,6 +7,7 @@ import 'package:app/models/emp_order_list.dart';
 import 'package:app/models/order-add.dart';
 import 'package:app/models/order-list.dart';
 import 'package:app/models/regular_order_list.dart';
+import 'package:app/models/update-order.dart';
 import 'package:app/repository/order.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -115,5 +116,16 @@ class OrderCubit extends Cubit<OrderState> {
     } catch (e) {
       emit(CanceleOrderStatusError());
     }
+  }
+
+  updateOrder(String receiptNo, List<Map<String, dynamic>> list) async {
+    //try {
+    emit(UpdateOrderLoading());
+    UpdateOrderModel updateOrderModel =
+        await orderAPI.updateOrder(receiptNo, list);
+    emit(UpdateOrderLoaded(updateOrderModel: updateOrderModel));
+    // } catch (e) {
+    //   emit(UpdateOrderError());
+    // }
   }
 }

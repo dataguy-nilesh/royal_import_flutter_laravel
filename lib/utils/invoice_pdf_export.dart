@@ -14,16 +14,16 @@ Future<File?> generateInvoice(Invoice invoice,
 }
 
 class Invoice {
-  Invoice({
-    required this.products,
-    required this.customerName,
-    required this.customerAddress,
-    required this.invoiceNumber,
-    required this.tax,
-    required this.paymentInfo,
-    required this.baseColor,
-    required this.accentColor,
-  });
+  Invoice(
+      {required this.products,
+      required this.customerName,
+      required this.customerAddress,
+      required this.invoiceNumber,
+      required this.tax,
+      required this.paymentInfo,
+      required this.baseColor,
+      required this.accentColor,
+      required this.acceptedBy});
 
   final List<Orders> products;
   final String customerName;
@@ -33,6 +33,7 @@ class Invoice {
   final String paymentInfo;
   final PdfColor baseColor;
   final PdfColor accentColor;
+  final String acceptedBy;
 
   static const _darkColor = PdfColors.blueGrey800;
   static const _lightColor = PdfColors.white;
@@ -174,6 +175,8 @@ class Invoice {
                                       pw.Text("Sales Rep."),
                                       pw.SizedBox(height: 2),
                                       pw.Text("Order No."),
+                                      pw.SizedBox(height: 2),
+                                      pw.Text("Accepted By."),
                                     ],
                                   ),
                                 ),
@@ -184,14 +187,16 @@ class Invoice {
                                             pw.CrossAxisAlignment.start,
                                         children: [
                                           pw.Text(invoiceNumber),
-                                          pw.SizedBox(height: 4),
+                                          pw.SizedBox(height: 2),
                                           pw.Text(_formatDate(DateTime.now())),
-                                          pw.SizedBox(height: 4),
-                                          pw.Text(""),
-                                          pw.SizedBox(height: 4),
-                                          pw.Text(""),
-                                          pw.SizedBox(height: 4),
-                                          pw.Text(""),
+                                          pw.SizedBox(height: 2),
+                                          pw.Text("-"),
+                                          pw.SizedBox(height: 2),
+                                          pw.Text("-"),
+                                          pw.SizedBox(height: 2),
+                                          pw.Text("-"),
+                                          pw.SizedBox(height: 2),
+                                          pw.Text(acceptedBy)
                                         ]))
                               ])
                         ],
@@ -475,70 +480,6 @@ class Invoice {
                   ],
                 ))
             .toList(),
-        if (dairyList.isNotEmpty)
-          pw.TableRow(
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.black),
-            ),
-            children: [
-              pw.Text(""),
-              pw.Text(
-                "Dairy",
-                style: const pw.TextStyle(
-                  color: PdfColors.black,
-                  fontSize: 8,
-                ),
-              ),
-            ],
-          ),
-        ...dairyList
-            .map((e) => pw.TableRow(
-                  children: [
-                    // ...List.generate(
-                    //     5,
-                    //     (index) => pw.Padding(
-                    //         padding: const pw.EdgeInsets.all(2),
-                    //         child: pw.Text(
-                    //           '${e.withCategory?.brand} ${e.desc} ${e.category?.categoryName}',
-                    //           style: const pw.TextStyle(
-                    //             color: PdfColors.black,
-                    //             fontSize: 8,
-                    //           ),
-                    //         ))).toList()
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('${e.qty}',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text(
-                          '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                  ],
-                ))
-            .toList(),
         if (frozenList.isNotEmpty)
           pw.TableRow(
             decoration: pw.BoxDecoration(
@@ -605,7 +546,71 @@ class Invoice {
                     ),
                   ],
                 ))
-            .toList()
+            .toList(),
+        if (dairyList.isNotEmpty)
+          pw.TableRow(
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColors.black),
+            ),
+            children: [
+              pw.Text(""),
+              pw.Text(
+                "Dairy",
+                style: const pw.TextStyle(
+                  color: PdfColors.black,
+                  fontSize: 8,
+                ),
+              ),
+            ],
+          ),
+        ...dairyList
+            .map((e) => pw.TableRow(
+                  children: [
+                    // ...List.generate(
+                    //     5,
+                    //     (index) => pw.Padding(
+                    //         padding: const pw.EdgeInsets.all(2),
+                    //         child: pw.Text(
+                    //           '${e.withCategory?.brand} ${e.desc} ${e.category?.categoryName}',
+                    //           style: const pw.TextStyle(
+                    //             color: PdfColors.black,
+                    //             fontSize: 8,
+                    //           ),
+                    //         ))).toList()
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(2),
+                      child: pw.Text('${e.qty}',
+                          style: const pw.TextStyle(
+                              color: PdfColors.black, fontSize: 8)),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(2),
+                      child: pw.Text(
+                          '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
+                          style: const pw.TextStyle(
+                              color: PdfColors.black, fontSize: 8)),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(2),
+                      child: pw.Text('',
+                          style: const pw.TextStyle(
+                              color: PdfColors.black, fontSize: 8)),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(2),
+                      child: pw.Text('',
+                          style: const pw.TextStyle(
+                              color: PdfColors.black, fontSize: 8)),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(2),
+                      child: pw.Text('',
+                          style: const pw.TextStyle(
+                              color: PdfColors.black, fontSize: 8)),
+                    ),
+                  ],
+                ))
+            .toList(),
       ],
     );
 

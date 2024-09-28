@@ -1,4 +1,4 @@
-enum EmpType { admin, importer, manager }
+enum EmpType { admin, importer, driver }
 
 EmpType getEmpTypeFromString(String value) {
   return EmpType.values.firstWhere(

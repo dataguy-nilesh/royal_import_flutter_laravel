@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'package:app/models/update-order.dart';
 import 'package:path/path.dart';
 import 'package:app/constants/strings.dart';
 import 'package:app/models/add-remove-qty.dart';
@@ -140,5 +141,25 @@ class OrderAPI {
     final response = await http.Response.fromStream(streamResponse);
     log(response.body);
     return AddReceiptUrlModel.fromJson(jsonDecode(response.body));
+  }
+
+  Future<UpdateOrderModel> updateOrder(
+      String orderId, List<Map<String, dynamic>> list) async {
+    Uri uri = Uri.parse('${APIConst.updateOrder}$orderId');
+
+    String? token = await SessionManager().getAPIToken();
+    log(list.toString());
+    return http
+        .put(uri,
+            headers: {
+              'Accept': 'application/json',
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(list))
+        .then((http.Response response) {
+      log(response.body);
+      return UpdateOrderModel.fromJson(jsonDecode(response.body));
+    });
   }
 }

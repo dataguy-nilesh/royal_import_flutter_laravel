@@ -34,7 +34,7 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
         backgroundColor: kPrimaryColor,
         foregroundColor: white,
         title: const Text(
-          'Confirmed Order',
+          'Confirmed Orders',
           style: TextStyle(color: white),
         ),
       ),

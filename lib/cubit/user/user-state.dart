@@ -1,3 +1,4 @@
+import 'package:app/models/get_user_data.dart';
 import 'package:app/models/user-add.dart';
 import 'package:app/models/user-delete.dart';
 import 'package:app/models/user-details.dart';
@@ -52,3 +53,8 @@ class UserDetailsLoaded extends UserState {
 }
 
 class UserDetailsError extends UserState {}
+
+class GetUser extends UserState {
+  final GetUserDataModel getUserDataModel;
+  GetUser({required this.getUserDataModel});
+}

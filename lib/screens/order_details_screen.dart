@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:app/models/restaurant-list.dart';
+import 'package:app/screens/update_order_screen.dart';
 import 'package:app/screens/view_resturant_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app/constants/image.dart';
@@ -151,7 +152,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                             .getStringValue()
                                             .toLowerCase() ||
                                     type?.toLowerCase() ==
-                                        EmpType.manager
+                                        EmpType.driver
                                             .getStringValue()
                                             .toLowerCase())
                                   // if (order.restaurant?.businessName != null)
@@ -291,7 +292,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             ],
                     ),
                   if (type?.toLowerCase() ==
-                      EmpType.manager.getStringValue().toLowerCase())
+                      EmpType.driver.getStringValue().toLowerCase())
                     Row(
                       children: [
                         _printReceiptButton(context),
@@ -316,12 +317,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     return Expanded(
         child: ElevatedButton(
       onPressed: () {
-        // Navigator.push(
-        //   context,
-        //   MaterialPageRoute(
-        //     builder: (context) => AddUpdateOrderScreen(order: order),
-        //   ),
-        // ).then((value) => null);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => UpdateOrderScreen(order: order),
+          ),
+        );
       },
       child: const Text("Edit Order"),
     ));
@@ -439,18 +440,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
     var file = await generateInvoice(
       Invoice(
-        products: widget.order.orders ?? [],
-        customerName: widget.order.orders?.first.user?.fullname ?? '',
-        customerAddress:
-            widget.order.orders?.first.user?.withRestaurant?.first.address ??
-                '',
-        invoiceNumber: widget.order.receiptNo.toString(),
-        tax: 0,
-        paymentInfo:
-            "7 Longitude Ave, Nearabup W.A. 6031 \nPH: (08) 93039443 FAX:(08) 93039443",
-        baseColor: PdfColors.grey800,
-        accentColor: PdfColors.amber,
-      ),
+          products: widget.order.orders ?? [],
+          customerName: widget.order.orders?.first.user?.fullname ?? '',
+          customerAddress:
+              widget.order.orders?.first.user?.withRestaurant?.first.address ??
+                  '',
+          invoiceNumber: widget.order.receiptNo.toString(),
+          tax: 0,
+          paymentInfo:
+              "7 Longitude Ave, Nearabup W.A. 6031 \nPH: (08) 93039443 FAX:(08) 93039443",
+          baseColor: PdfColors.grey800,
+          accentColor: PdfColors.amber,
+          acceptedBy:
+              widget.order.orders?.first.acceptedByUser?.fullname ?? ''),
     );
     print("File : ${file?.path}");
     try {
@@ -460,7 +462,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       if (addReceiptUrlModel.success == true) {
         log(type.toString());
         if (type?.toLowerCase() ==
-            EmpType.manager.getStringValue().toLowerCase()) {
+            EmpType.driver.getStringValue().toLowerCase()) {
           ChangeOrderStatusModel orderStatusModel = await OrderAPI().change({
             'receipt_no': widget.order.receiptNo.toString(),
             'status': 'Confirmed',

@@ -26,7 +26,7 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
   bool rememberMe = false;
   bool passSecure = true;
   bool confirmPassSecure = true;
-  EmpType loginType = EmpType.manager;
+  EmpType loginType = EmpType.driver;
   Status status = Status.in_verification;
   bool isLoading = false;
 
@@ -45,7 +45,7 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
       _contactNoController.text = widget.user?.contactNo ?? "";
       loginType = widget.user!.type != null
           ? getEmpTypeFromString(widget.user!.type!)
-          : EmpType.manager;
+          : EmpType.driver;
       status = widget.user!.status != null
           ? getStatusFromString(widget.user!.status!)
           : Status.in_verification;
@@ -238,7 +238,7 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
                           contentPadding: EdgeInsets.symmetric(horizontal: 10),
                         ),
                         onChanged: (value) {
-                          loginType = value ?? EmpType.manager;
+                          loginType = value ?? EmpType.driver;
                         },
                       ),
                       const Gap(20),

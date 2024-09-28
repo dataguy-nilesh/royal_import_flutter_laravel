@@ -30,7 +30,7 @@ class _ManageResturantsScreenState extends State<ManageResturantsScreen> {
     return Scaffold(
         appBar: AppBar(
           elevation: 1,
-          title: const Text("Manage Importers"),
+          title: const Text("Manage Restaurants"),
         ),
         body: BlocConsumer<RestaurantCubit, RestaurantState>(
           listener: (context, state) {

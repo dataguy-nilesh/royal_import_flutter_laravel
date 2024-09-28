@@ -4,6 +4,7 @@ import 'package:app/models/emp_order_list.dart';
 import 'package:app/models/order-add.dart';
 import 'package:app/models/order-list.dart';
 import 'package:app/models/regular_order_list.dart';
+import 'package:app/models/update-order.dart';
 
 abstract class OrderState {}
 
@@ -71,3 +72,12 @@ class CancelOrderStatusLoaded extends OrderState {
 }
 
 class CanceleOrderStatusError extends OrderState {}
+
+class UpdateOrderLoading extends OrderState {}
+
+class UpdateOrderLoaded extends OrderState {
+  final UpdateOrderModel updateOrderModel;
+  UpdateOrderLoaded({required this.updateOrderModel});
+}
+
+class UpdateOrderError extends OrderState {}

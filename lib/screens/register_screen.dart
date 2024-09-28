@@ -1,6 +1,8 @@
+import 'package:app/constants/enums.dart';
 import 'package:app/cubit/auth/ath-state.dart';
 import 'package:app/cubit/auth/auth-cubit.dart';
 import 'package:app/screens/login_screen.dart';
+import 'package:app/utils/extensions.dart';
 import 'package:app/utils/session_manager.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +23,7 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
-
+  EmpType loginType = EmpType.importer;
   bool rememberMe = false;
   bool passSecure = true;
   bool confirmPassSecure = true;
@@ -41,7 +43,8 @@ class _RegisterPageState extends State<RegisterPage> {
         'fullname': _usernameController.text,
         'email': _emailController.text,
         'contactNo': _contactNoController.text,
-        'password': _passwordController.text
+        'password': _passwordController.text,
+        'type': loginType.getStringValue().toCapitalized()
       };
       context.read<AuthCubit>().signUp(req);
     }
@@ -104,6 +107,25 @@ class _RegisterPageState extends State<RegisterPage> {
                       return 'Please enter a contact number';
                     }
                     return null;
+                  },
+                ),
+                const Gap(12),
+                DropdownButtonFormField<EmpType>(
+                  value: loginType,
+                  items: EmpType.values
+                      .where((e) => e != EmpType.admin)
+                      .map((e) => DropdownMenuItem(
+                            value: e,
+                            child: Text(e.getStringValue()),
+                          ))
+                      .toList(),
+                  style: const TextStyle(fontSize: 16, color: black),
+                  decoration: const InputDecoration(
+                    labelText: 'Select Type',
+                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  onChanged: (value) {
+                    loginType = value ?? EmpType.driver;
                   },
                 ),
                 const Gap(12),

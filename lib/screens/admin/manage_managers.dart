@@ -32,7 +32,7 @@ class _ManageManagerScreenState extends State<ManageManagerScreen> {
     return Scaffold(
         appBar: AppBar(
           elevation: 1,
-          title: const Text("Manage Managers"),
+          title: const Text("Manage Drivers"),
         ),
         floatingActionButton: FloatingActionButton(
             onPressed: () {
@@ -77,9 +77,13 @@ class _ManageManagerScreenState extends State<ManageManagerScreen> {
           return list.isEmpty
               ? const Center(child: Text('No Data'))
               : ListView.builder(
-                  itemCount: list.length,
+                  itemCount: list
+                      .where((user) => user.type?.toLowerCase() == 'driver')
+                      .length,
                   itemBuilder: (context, index) {
-                    final user = list[index];
+                    final user = list
+                        .where((user) => user.type?.toLowerCase() == 'driver')
+                        .toList()[index];
                     Status? status =
                         statusFromString(user.status!.toLowerCase());
                     return GenericActionCard(

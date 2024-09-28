@@ -42,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 return const AdminDashboard();
               case 'importer':
                 return const RestaurantDashboardPage();
-              case 'manager':
+              case 'driver':
                 return const ManagerDashboard();
               default:
                 throw Exception('Unknown employee type');

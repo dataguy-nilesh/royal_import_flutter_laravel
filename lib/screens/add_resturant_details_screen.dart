@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:app/constants/strings.dart';
+import 'package:app/cubit/user/user-cubit.dart';
 import 'package:app/models/login.dart';
 import 'package:app/models/restaurant-list.dart';
 import 'package:app/cubit/restaurant/restaurant-cubit.dart';
@@ -382,6 +383,7 @@ class _AddRestaurantDetailsScreenState
 
                   if (state.restaurantUpdateModel.success == true) {
                     context.read<RestaurantCubit>().updateList();
+                    getUser();
                     Fluttertoast.showToast(
                         msg: state.restaurantUpdateModel.message.toString());
                     Navigator.pop(context);
@@ -411,5 +413,12 @@ class _AddRestaurantDetailsScreenState
         ],
       ),
     );
+  }
+
+  getUser() async {
+    LoginModel loginModel = await SessionManager().getUser();
+    if (loginModel.success == true) {
+      context.read<UserCubit>().getUser(loginModel.data!.id.toString());
+    }
   }
 }

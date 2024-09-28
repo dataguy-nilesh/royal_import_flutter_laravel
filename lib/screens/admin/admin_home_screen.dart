@@ -3,12 +3,11 @@ import 'package:app/models/login.dart';
 import 'package:app/models/logout.dart';
 import 'package:app/repository/auth.dart';
 import 'package:app/repository/user.dart';
-import 'package:app/screens/admin/app_info_screen.dart';
 import 'package:app/screens/admin/confirm_orders.dart';
 import 'package:app/screens/admin/manage_managers.dart';
 import 'package:app/screens/admin/view_sliders_screen.dart';
+import 'package:app/screens/manage_imports.dart';
 import 'package:app/theme/app_theme.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
@@ -19,7 +18,6 @@ import '../../utils/session_manager.dart';
 import '../../widgets/title_widget.dart';
 import '../home_screen.dart';
 import '../login_screen.dart';
-import '../super_admin/home_screen.dart';
 import 'contract_screen.dart';
 import 'manage_order_Screen.dart';
 import 'manage_resturants_screen.dart';
@@ -146,7 +144,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     children: [
                       OptionCard(
                         icons: Icons.shopping_cart,
-                        title: "Manage Products",
+                        title: "Products",
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -156,7 +154,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                       ),
                       OptionCard(
                         icons: Icons.shopping_bag,
-                        title: "Manage Order",
+                        title: "Orders",
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -166,7 +164,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                       ),
                       OptionCard(
                         icons: Icons.check_box,
-                        title: "Confirmed Order",
+                        title: "Confirmed Orders",
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -175,8 +173,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         ),
                       ),
                       OptionCard(
-                        icons: Icons.group,
-                        title: "Manage Importers",
+                        icons: Icons.restaurant,
+                        title: "Restaurants",
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -189,22 +187,34 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ViewSliderPage(),
+                            builder: (context) => const ManageManagerScreen(),
                           ),
                         ),
-                        icons: Icons.image,
-                        title: "Manage Banners",
+                        icons: Icons.person_2,
+                        title: "Drivers",
+                      ),
+
+                      OptionCard(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ManageImportsScreen(),
+                          ),
+                        ),
+                        icons: Icons.person_2,
+                        title: "Importers",
                       ),
                       OptionCard(
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ManageManagerScreen(),
+                            builder: (context) => const ViewSliderPage(),
                           ),
                         ),
-                        icons: Icons.person_2,
-                        title: "Manage Managers",
+                        icons: Icons.image,
+                        title: "Banners",
                       ),
+
                       OptionCard(
                         onTap: () => Navigator.push(
                           context,
@@ -213,29 +223,29 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           ),
                         ),
                         icons: Icons.receipt_long,
-                        title: "Manage \nContract Terms",
+                        title: "Contract Terms",
                       ),
-                      OptionCard(
-                        onTap: () async {
-                          final myAppData = MyAppData.fromSnapshot(
-                              (await FirebaseFirestore.instance
-                                  .collection('app_config')
-                                  .doc("app_info")
-                                  .get()));
+                      // OptionCard(
+                      //   onTap: () async {
+                      //     final myAppData = MyAppData.fromSnapshot(
+                      //         (await FirebaseFirestore.instance
+                      //             .collection('app_config')
+                      //             .doc("app_info")
+                      //             .get()));
 
-                          if (mounted) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    AppInfoScreen(myAppData: myAppData),
-                              ),
-                            );
-                          }
-                        },
-                        icons: Icons.info_outline,
-                        title: "App Info",
-                      ),
+                      //     if (mounted) {
+                      //       Navigator.push(
+                      //         context,
+                      //         MaterialPageRoute(
+                      //           builder: (context) =>
+                      //               AppInfoScreen(myAppData: myAppData),
+                      //         ),
+                      //       );
+                      //     }
+                      //   },
+                      //   icons: Icons.info_outline,
+                      //   title: "App Info",
+                      // ),
                     ],
                   ),
                 )

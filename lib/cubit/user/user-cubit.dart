@@ -1,4 +1,5 @@
 import 'package:app/cubit/user/user-state.dart';
+import 'package:app/models/get_user_data.dart';
 import 'package:app/models/user-add.dart';
 import 'package:app/models/user-delete.dart';
 import 'package:app/models/user-details.dart';
@@ -66,6 +67,16 @@ class UserCubit extends Cubit<UserState> {
       emit(UserDetailsLoading());
       UserDetailsModel userDetailsModel = await userAPI.details(id);
       emit(UserDetailsLoaded(userDetailsModel: userDetailsModel));
+    } catch (e) {
+      emit(UserDetailsError());
+    }
+  }
+
+  getUser(String userId) async {
+    try {
+      emit(UserDetailsLoading());
+      GetUserDataModel getUserDataModel = await userAPI.getUser(userId);
+      emit(GetUser(getUserDataModel: getUserDataModel));
     } catch (e) {
       emit(UserDetailsError());
     }
