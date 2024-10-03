@@ -115,7 +115,7 @@ class _ManageImportsScreenState extends State<ManageImportsScreen> {
                           children: [
                             Text(user.contactNo ?? ''),
                             Text(
-                              '${user.type!.toCapitalized()} (${user.withRestaurant!.first.businessName.toString()})',
+                              '${user.type!.toCapitalized()} (${user.withRestaurant!.isEmpty ? 'NA' : user.withRestaurant!.first.businessName.toString()})',
                             ),
                           ],
                         ),

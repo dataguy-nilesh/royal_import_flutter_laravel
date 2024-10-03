@@ -51,11 +51,12 @@ class _SplashScreenState extends State<SplashScreen> {
         } else {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const LoginScreen()),
-            (route) => false,
+            (route) => false, 
           );
         }
       }
     } catch (e) {
+      print("=================> $e");
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const LoginScreen()),
         (route) => false,

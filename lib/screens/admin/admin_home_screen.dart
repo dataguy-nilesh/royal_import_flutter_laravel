@@ -69,11 +69,11 @@ class _AdminDashboardState extends State<AdminDashboard> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              Text(
-                'Welcome ',
-                style: context.headlineSmall.copyWith(
-                    color: kPrimaryColor, fontWeight: FontWeight.w600),
-              ),
+              // Text(
+              //   'Welcome ',
+              //   style: context.headlineSmall.copyWith(
+              //       color: kPrimaryColor, fontWeight: FontWeight.w600),
+              // ),
               Text(
                 getUserDataModel?.data?.fullname ?? "",
                 style:

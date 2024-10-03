@@ -11,6 +11,7 @@ import 'package:app/cubit/restaurant/restaurant-state.dart';
 import 'package:app/models/partner-list.dart';
 import 'package:app/models/restaurant-list.dart';
 import 'package:app/models/user-list.dart';
+import 'package:app/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter/services.dart';
@@ -25,7 +26,6 @@ import 'package:pdf/pdf.dart' as p;
 import 'package:app/widgets/title_widget.dart';
 
 import '../constants/image.dart';
-import '../models/resturant.dart';
 import '../models/user.dart';
 import '../theme/theme_colors.dart';
 import '../utils/pdf_export_utils.dart';
@@ -61,7 +61,7 @@ class Contract extends StatefulWidget {
 }
 
 class _ContractState extends State<Contract> {
-  RestaurantData? restaurantData;
+  // RestaurantData? restaurantData;
   final SignatureController controller = SignatureController(
     penStrokeWidth: 2,
     penColor: Colors.red,
@@ -197,6 +197,13 @@ class _ContractState extends State<Contract> {
                   hideLoadingWidget(context);
                   if (state.restaurantUpdateModel.success == true) {
                     uploaded = true;
+                    Fluttertoast.showToast(
+                        msg: state.restaurantUpdateModel.message.toString());
+                    Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const RestaurantDashboardPage()),
+                        (route) => false);
                   }
                 } else if (state is UpdateResturantContractError) {
                   hideLoadingWidget(context);
@@ -234,6 +241,7 @@ class _ContractState extends State<Contract> {
                                     final filePath = await download(
                                         '${APIConst.contract}${widget.restaurant!.contractUrl.toString()}',
                                         "pdf");
+                                    log(filePath.toString());
                                     if (filePath != null) {
                                       final file = File(filePath);
                                       Uint8List bytes = file.readAsBytesSync();
@@ -254,7 +262,8 @@ class _ContractState extends State<Contract> {
                         )
                       : ElevatedButton(
                           onPressed: () async {
-                            if ((restaurantData?.partners ?? []).isEmpty) {
+                            log(widget.restaurant!.partners.toString());
+                            if (widget.restaurant?.partners == null) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                       content: Text(

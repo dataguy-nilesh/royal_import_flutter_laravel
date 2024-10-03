@@ -5,6 +5,7 @@ import 'package:app/screens/admin/admin_home_screen.dart';
 import 'package:app/screens/home_screen.dart';
 import 'package:app/screens/manager/manager_home_screen.dart';
 import 'package:app/screens/register_screen.dart';
+import 'package:app/screens/reset_password_screen.dart';
 import 'package:app/utils/session_manager.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
@@ -157,18 +158,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const Text('Remember Me'),
                     const Spacer(),
-                    // TextButton(
-                    //   onPressed: () {
-                    //     // Implement your "Forgot Password" logic
+                    TextButton(
+                      onPressed: () {
+                        // Implement your "Forgot Password" logic
 
-                    //     Navigator.of(context).push(MaterialPageRoute(
-                    //         builder: (_) => const ResetPasswordScreen()));
-                    //   },
-                    //   child: Text(
-                    //     'Forgot Password?',
-                    //     style: Theme.of(context).textTheme.bodyLarge,
-                    //   ),
-                    // ),
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => const ForgetPasswordScreen()));
+                      },
+                      child: Text(
+                        'Forgot Password?',
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
                   ],
                 ),
                 // TextButton(
@@ -200,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             return const AdminDashboard();
                           case 'importer':
                             return const RestaurantDashboardPage();
-                          case 'manager':
+                          case 'driver':
                             return const ManagerDashboard();
                           default:
                             throw Exception('Unknown employee type');

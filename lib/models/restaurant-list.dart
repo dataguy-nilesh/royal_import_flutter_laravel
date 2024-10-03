@@ -40,6 +40,7 @@ class ResturantDetailsData {
   String? createdAt;
   String? updatedAt;
   dynamic deletedAt;
+  int? partners;
 
   ResturantDetailsData(
       {this.id,
@@ -56,7 +57,8 @@ class ResturantDetailsData {
       this.status,
       this.createdAt,
       this.updatedAt,
-      this.deletedAt});
+      this.deletedAt,
+      this.partners});
 
   ResturantDetailsData.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -74,6 +76,7 @@ class ResturantDetailsData {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
+    partners = json['with_partners_count'];
   }
 
   Map<String, dynamic> toJson() {
@@ -93,6 +96,7 @@ class ResturantDetailsData {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['deleted_at'] = deletedAt;
+    data['with_partners_count'] = partners;
     return data;
   }
 }

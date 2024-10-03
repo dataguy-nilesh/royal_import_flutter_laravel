@@ -12,7 +12,9 @@ import 'package:app/models/get_user_data.dart';
 import 'package:app/models/login.dart';
 import 'package:app/models/logout.dart';
 import 'package:app/models/restaurant-list.dart';
+import 'package:app/models/resturant-details.dart';
 import 'package:app/repository/auth.dart';
+import 'package:app/repository/restaurant.dart';
 import 'package:app/screens/add_update_order_screen.dart';
 import 'package:app/screens/login_screen.dart';
 import 'package:app/screens/order_status_screeen.dart';
@@ -275,7 +277,7 @@ class _RestaurantDashboardPageState extends State<RestaurantDashboardPage> {
                             OptionCard(
                                 icons: Icons.person,
                                 title: "My Profile",
-                                onTap: () {
+                                onTap: () async {
                                   // if(getUserDataModel.data.restaurant)
 
                                   if (getUserDataModel!
@@ -293,42 +295,61 @@ class _RestaurantDashboardPageState extends State<RestaurantDashboardPage> {
                                     log(getUserDataModel!.data!
                                         .toJson()
                                         .toString());
-                                    ResturantDetailsData resturantDetailsData = ResturantDetailsData(
-                                        abnAcn: getUserDataModel
-                                            ?.data?.restaurant?.first.abnAcn,
-                                        address: getUserDataModel
-                                            ?.data?.restaurant?.first.address,
-                                        bImage: getUserDataModel
-                                            ?.data?.restaurant?.first.bImage,
-                                        bYear: getUserDataModel
-                                            ?.data?.restaurant?.first.bYear,
-                                        businessName: getUserDataModel?.data
-                                            ?.restaurant?.first.businessName,
-                                        businessType: getUserDataModel?.data
-                                            ?.restaurant?.first.businessType,
-                                        contractUrl: getUserDataModel?.data
-                                            ?.restaurant?.first.contractUrl,
-                                        createdAt: getUserDataModel
-                                            ?.data?.restaurant?.first.createdAt,
-                                        deletedAt: getUserDataModel
-                                            ?.data?.restaurant?.first.deletedAt,
-                                        estMonthlyReq: getUserDataModel?.data
-                                            ?.restaurant?.first.estMonthlyReq,
-                                        id: getUserDataModel?.data?.restaurant?.first.id,
-                                        status: getUserDataModel?.data?.restaurant?.first.status,
-                                        tradingName: getUserDataModel?.data?.restaurant?.first.tradingName,
-                                        updatedAt: getUserDataModel?.data?.restaurant?.first.updatedAt,
-                                        userId: getUserDataModel?.data?.restaurant?.first.userId);
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            RestaurantViewPage(
-                                          user: getUserDataModel,
-                                          restaurantData: resturantDetailsData,
+                                    showLoadingWidget(context);
+                                    RestaurantDetailsModel
+                                        restaurantDetailsModel =
+                                        await RestaurantAPI().details(
+                                            getUserDataModel
+                                                    ?.data?.restaurant?.first.id
+                                                    .toString() ??
+                                                '');
+                                    hideLoadingWidget(context);
+                                    if (restaurantDetailsModel.success ==
+                                        true) {
+                                      ResturantDetailsData? restaurantDetails =
+                                          restaurantDetailsModel.data;
+                                      if (mounted) {}
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              RestaurantViewPage(
+                                            user: getUserDataModel,
+                                            restaurantData: restaurantDetails,
+                                          ),
                                         ),
-                                      ),
-                                    );
+                                      );  
+                                    } else {
+                                      Fluttertoast.showToast(
+                                          msg: 'Restaurant details not fetch');
+                                    }
+                                    // ResturantDetailsData resturantDetailsData = ResturantDetailsData(
+                                    //     abnAcn: getUserDataModel
+                                    //         ?.data?.restaurant?.first.abnAcn,
+                                    //     address: getUserDataModel
+                                    //         ?.data?.restaurant?.first.address,
+                                    //     bImage: getUserDataModel
+                                    //         ?.data?.restaurant?.first.bImage,
+                                    //     bYear: getUserDataModel
+                                    //         ?.data?.restaurant?.first.bYear,
+                                    //     businessName: getUserDataModel?.data
+                                    //         ?.restaurant?.first.businessName,
+                                    //     businessType: getUserDataModel?.data
+                                    //         ?.restaurant?.first.businessType,
+                                    //     contractUrl: getUserDataModel?.data
+                                    //         ?.restaurant?.first.contractUrl,
+                                    //     createdAt: getUserDataModel
+                                    //         ?.data?.restaurant?.first.createdAt,
+                                    //     deletedAt: getUserDataModel
+                                    //         ?.data?.restaurant?.first.deletedAt,
+                                    //     partners: getUserDataModel
+                                    //         ?.data?.restaurant?.first.partners,
+                                    //     estMonthlyReq: getUserDataModel?.data?.restaurant?.first.estMonthlyReq,
+                                    //     id: getUserDataModel?.data?.restaurant?.first.id,
+                                    //     status: getUserDataModel?.data?.restaurant?.first.status,
+                                    //     tradingName: getUserDataModel?.data?.restaurant?.first.tradingName,
+                                    //     updatedAt: getUserDataModel?.data?.restaurant?.first.updatedAt,
+                                    //     userId: getUserDataModel?.data?.restaurant?.first.userId);
                                   }
                                 }),
                             OptionCard(

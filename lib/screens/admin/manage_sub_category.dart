@@ -4,6 +4,7 @@ import 'package:app/cubit/brand/brand-cubit.dart';
 import 'package:app/cubit/brand/brand-state.dart';
 import 'package:app/cubit/category/category-state.dart';
 import 'package:app/models/category-list.dart';
+import 'package:app/screens/admin/add_category_type.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app/constants/image.dart';
@@ -56,6 +57,17 @@ class _ManageSubCategoryState extends State<ManageSubCategory>
     return Scaffold(
       appBar: AppBar(
         title: const Text("Manage Products"),
+        actions: [
+          InkWell(
+              onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const CategoryTypeScreen())),
+              child: const Icon(Icons.add)),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * .04,
+          )
+        ],
       ),
       body: Column(
         children: [
