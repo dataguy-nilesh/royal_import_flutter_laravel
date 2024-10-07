@@ -23,8 +23,7 @@ class AuthAPI {
 
   Future<LoginModel> login(Map<String, dynamic> request) async {
     Uri uri = Uri.parse(APIConst.login);
-    log(uri.toString());
-    log(request.toString());
+
     return http.post(uri, body: request).then((http.Response response) {
       log(response.body);
       return LoginModel.fromJson(jsonDecode(response.body));

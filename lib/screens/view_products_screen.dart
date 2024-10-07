@@ -1,15 +1,19 @@
 import 'dart:developer';
 
-import 'package:app/constants/strings.dart';
 import 'package:app/cubit/category/category-state.dart';
 import 'package:app/cubit/category/categry-cubit.dart';
+import 'package:app/cubit/main_category.dart/category-state.dart';
+import 'package:app/cubit/main_category.dart/categry-cubit.dart';
 import 'package:app/models/cart-add.dart';
 import 'package:app/models/cart-list.dart';
 import 'package:app/models/cart-remove.dart';
 import 'package:app/models/category-list.dart';
 import 'package:app/models/login.dart';
+import 'package:app/models/main_category_list.dart';
 import 'package:app/models/product.dart';
 import 'package:app/repository/cart.dart';
+import 'package:app/screens/add_update_order_screen.dart';
+import 'package:app/screens/drawer_menu.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:app/widgets/title_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -32,31 +36,68 @@ class ProductsListScreen extends StatefulWidget {
 
 class _ProductsListScreenState extends State<ProductsListScreen>
     with SingleTickerProviderStateMixin {
-  List<String> categories = ['Grocery', 'Dairy', 'Frozen'];
+  List<MainCategoryData> categories = [];
   late TabController _tabController;
 
   @override
   void initState() {
+    context.read<MainCategoryCubit>().list();
     super.initState();
+  }
+
+  getCategories(List<MainCategoryData> data) async {
+    _tabController = TabController(length: data.length, vsync: this);
+    _tabController.addListener(() {
+      print("=====> ${_tabController.index}");
+      // You can implement your logic here
+      context.read<CategoryCubit>().selectTabIndex(_tabController.index);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const RestaurantDrawer(),
       appBar: AppBar(
-        title: const Text('Add New Products'),
+        title: const Text('All Products'),
+        actions: [
+          InkWell(
+              onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AddUpdateOrderScreen(),
+                    ),
+                  ),
+              child: const Icon(Icons.shopping_cart)),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * .04,
+          )
+        ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      body: CenterHighlightTabsWidget(
-        tabList: categories,
-      ),
+      body: BlocConsumer<MainCategoryCubit, MainCategoryState>(
+          listener: (context, state) {
+        if (state is MainCategoryLoaded) {
+          if (state.mainCategoryListModel.success == true) {
+            categories = state.mainCategoryListModel.data!;
+            getCategories(categories);
+          }
+        }
+      }, builder: (context, state) {
+        if (state is MainCategoryLoading) {
+          return const LoadingWidget();
+        }
+        return CenterHighlightTabsWidget(
+          tabList: categories,
+        );
+      }),
     );
   }
 }
 
 class CenterHighlightTabsWidget extends StatefulWidget {
   // final Map<String, List<NewsPost>>? highlights;
-  final List<String>? tabList;
+  final List<MainCategoryData>? tabList;
   const CenterHighlightTabsWidget({
     super.key,
     this.tabList,
@@ -75,7 +116,7 @@ class _CenterHighlightTabsWidgetState extends State<CenterHighlightTabsWidget>
   List<Product> products = [];
   bool isLoading = true;
   late TabController _tabController;
-  var tablist = <String>[];
+  var tablist = <MainCategoryData>[];
   final Map<String, List<SubCategory>> subCategories = {};
 
   String searchTerm = "";
@@ -120,7 +161,9 @@ class _CenterHighlightTabsWidgetState extends State<CenterHighlightTabsWidget>
             },
 
             indicator: null, // Hide the indicator
-            tabs: tablist.map((category) {
+            tabs: (tablist..sort((a, b) => a.position!.compareTo(b.position!)))
+                .where((category) => category.position != null)
+                .map((category) {
               int index = tablist.indexOf(category);
               return Tab(
                 child: Container(
@@ -133,7 +176,7 @@ class _CenterHighlightTabsWidgetState extends State<CenterHighlightTabsWidget>
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    category,
+                    category.mainCategoryName ?? '',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w500,
@@ -156,7 +199,7 @@ class _CenterHighlightTabsWidgetState extends State<CenterHighlightTabsWidget>
                 physics: const NeverScrollableScrollPhysics(),
                 children: tablist
                     .map((e) => SingleCategoryWidget(
-                          mainCatName: e,
+                          mainCatName: e.id.toString(),
                           key: UniqueKey(),
                         ))
                     .toList())),
@@ -217,7 +260,7 @@ class _SingleCategoryWidgetState extends State<SingleCategoryWidget> {
         return const LoadingWidget();
       }
       return list.isEmpty
-          ? const Center(child: Text("Empty"))
+          ? const Center(child: Text("No Data"))
           : Column(
               children: [
                 Expanded(
@@ -227,7 +270,7 @@ class _SingleCategoryWidgetState extends State<SingleCategoryWidget> {
                       SingleSubCategoryWidget(list[index]),
                 )),
               ],
-            );
+            ); 
     });
   }
 }
@@ -326,7 +369,7 @@ class BrandListWidget extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Text("Empty"),
+                  Text("No Data"),
                 ],
               ),
             ),
@@ -443,7 +486,7 @@ class _BrandsWidgetState extends State<BrandsWidget> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
-                        Text("Empty"),
+                        Text("No Data"),
                       ],
                     ),
                   ),
@@ -508,12 +551,17 @@ class _ProductCardState extends State<ProductCard> {
     LoginModel loginModel = await SessionManager().getUser();
     String uid = loginModel.data!.id.toString();
     CartListModel cartListModel = await CartAPI().list();
-    if (cartListModel.data != null) {
-      log("CartList Length : ${cartListModel.data?.length}");
-      bool value = cartListModel.data!.any((element) =>
-          element.userId.toString() == uid &&
-          element.productId == widget.product.id);
-      return value;
+    if (cartListModel.success == true) {
+      if (cartListModel.data != null) {
+        log("CartList Length : ${cartListModel.data?.length}");
+
+        bool value = cartListModel.data!.any((element) =>
+            element.userId.toString() == uid &&
+            element.productId == widget.product.id);
+        return value;
+      } else {
+        return false;
+      }
     } else {
       return false;
     }
@@ -536,16 +584,22 @@ class _ProductCardState extends State<ProductCard> {
             hideLoadingWidget(context);
             if (removeCartModel.success == true) {
               selectedProduct = await check();
+            } else {
+              selectedProduct = false;
             }
           } else {
             LoginModel loginModel = await SessionManager().getUser();
             String uid = loginModel.data!.id.toString();
             showLoadingWidget(context);
-            AddCartModel addCartModel = await CartAPI()
-                .add(uid.toString(), widget.product.id.toString());
+            AddCartModel addCartModel = await CartAPI().add(
+                uid.toString(),
+                widget.product.id.toString(),
+                widget.product.mainCategoryId.toString());
             hideLoadingWidget(context);
             if (addCartModel.success == true) {
               selectedProduct = await check();
+            } else {
+              selectedProduct = false;
             }
           }
 
@@ -559,7 +613,7 @@ class _ProductCardState extends State<ProductCard> {
       },
       child: Container(
         padding: const EdgeInsets.all(10),
-        height: 150,
+        height: 50,
         width: (SizeConfig.screenWidth * 0.4),
         decoration: BoxDecoration(
             color: selectedProduct ? white : grey,
@@ -579,52 +633,24 @@ class _ProductCardState extends State<ProductCard> {
                   ]),
         child: Stack(
           children: [
-            Column(
-              // crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const Gap(10),
                 Expanded(
                   child: Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
-                        widget.product != null
-                            ? '${APIConst.productImage}${widget.product.image?.replaceAll('"', "")}'
-                            : defualtNoImage,
-                        height: SizeConfig.screenWidth * 0.35,
-                        width: (SizeConfig.screenWidth * 0.35),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const SizedBox(
-                          height: 80,
-                          width: 80,
-                          child: Icon(Icons.image_not_supported_outlined),
-                        ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: CustomeText(
+                        text: widget.product.desc ?? '',
+                        color: kPrimaryColor,
+                        fontWeight: FontWeight.w700,
+                        textAlign: TextAlign.start,
                       ),
                     ),
                   ),
                 ),
                 const Gap(10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Gap(10),
-                    Expanded(
-                      child: Center(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: CustomeText(
-                            text: widget.product.desc ?? '',
-                            color: kPrimaryColor,
-                            fontWeight: FontWeight.w700,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Gap(10),
-                  ],
-                ),
               ],
             ),
             Align(
@@ -641,7 +667,7 @@ class _ProductCardState extends State<ProductCard> {
                       ? Icons.check_box
                       : Icons.check_box_outline_blank,
                   color: kPrimaryColor,
-                  size: 28,
+                  size: 20,
                 ),
               ),
             )

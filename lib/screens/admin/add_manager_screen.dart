@@ -3,6 +3,7 @@ import 'package:app/cubit/user/user-cubit.dart';
 import 'package:app/cubit/user/user-state.dart';
 import 'package:app/models/login.dart';
 import 'package:app/models/user-list.dart';
+import 'package:app/utils/extensions.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -227,9 +228,12 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
                       DropdownButtonFormField<EmpType>(
                         value: loginType,
                         items: EmpType.values
+                            .where((e) =>
+                                e != EmpType.admin && e != EmpType.importer)
                             .map((e) => DropdownMenuItem(
                                   value: e,
-                                  child: Text(e.getStringValue()),
+                                  child:
+                                      Text(e.getStringValue().toCapitalized()),
                                 ))
                             .toList(),
                         style: const TextStyle(fontSize: 16, color: black),

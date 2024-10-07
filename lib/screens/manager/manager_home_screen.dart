@@ -127,21 +127,17 @@ class _ManagerDashboardState extends State<ManagerDashboard> {
           ),
         ),
         elevation: 2,
-        title: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Gap(10),
-            const Text(
-              'Welcome Back,',
-              style: TextStyle(color: kPrimaryColor),
-            ),
-            Text(
-              getUserDataModel?.data?.fullname ?? "",
-              style:
-                  context.headlineSmall.copyWith(fontWeight: FontWeight.w900),
-            ),
-          ],
+        title: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Text(
+                getUserDataModel?.data?.fullname ?? '',
+                style:
+                    context.headlineSmall.copyWith(fontWeight: FontWeight.w900),
+              ),
+            ],
+          ),
         ),
         actions: [
           IconButton(

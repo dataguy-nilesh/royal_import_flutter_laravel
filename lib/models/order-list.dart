@@ -96,6 +96,7 @@ class Orders {
   String? status;
   String? createdAt;
   String? updatedAt;
+  dynamic acceptedAt;
   WithProducts? withProducts;
   User? user;
   AcceptedByUser? acceptedByUser;
@@ -110,6 +111,7 @@ class Orders {
       this.status,
       this.createdAt,
       this.updatedAt,
+      this.acceptedAt,
       this.withProducts,
       this.user,
       this.acceptedByUser});
@@ -124,13 +126,14 @@ class Orders {
     status = json['status'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
+    acceptedAt = json['accepted_at'];
     withProducts = json['with_products'] != null
         ? WithProducts.fromJson(json['with_products'])
         : null;
     user = json['user'] != null ? User.fromJson(json['user']) : null;
     acceptedByUser = json['accepted_by_user'] != null
         ? AcceptedByUser.fromJson(json['accepted_by_user'])
-        : null; 
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -144,6 +147,7 @@ class Orders {
     data['status'] = status;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
+    data['accepted_at'] = acceptedAt;
     if (withProducts != null) {
       data['with_products'] = withProducts!.toJson();
     }
@@ -159,37 +163,42 @@ class Orders {
 
 class WithProducts {
   int? id;
+  int? mainCategoryId;
   int? categoryId;
   int? brandIDs;
-  String? image;
   String? desc;
   String? createdAt;
   String? updatedAt;
   dynamic deletedAt;
+  MainCategory? mainCategory;
   Category? category;
   WithCategory? withCategory;
 
   WithProducts(
       {this.id,
+      this.mainCategoryId,
       this.categoryId,
       this.brandIDs,
-      this.image,
       this.desc,
       this.createdAt,
       this.updatedAt,
       this.deletedAt,
+      this.mainCategory,
       this.category,
       this.withCategory});
 
   WithProducts.fromJson(Map<String, dynamic> json) {
     id = json['id'];
+    mainCategoryId = json['main_category_id'];
     categoryId = json['category_id'];
     brandIDs = json['brandIDs'];
-    image = json['image'];
     desc = json['desc'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
+    mainCategory = json['main_category'] != null
+        ? MainCategory.fromJson(json['main_category'])
+        : null;
     category =
         json['category'] != null ? Category.fromJson(json['category']) : null;
     withCategory = json['with_category'] != null
@@ -200,13 +209,16 @@ class WithProducts {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
+    data['main_category_id'] = mainCategoryId;
     data['category_id'] = categoryId;
     data['brandIDs'] = brandIDs;
-    data['image'] = image;
     data['desc'] = desc;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['deleted_at'] = deletedAt;
+    if (mainCategory != null) {
+      data['main_category'] = mainCategory!.toJson();
+    }
     if (category != null) {
       data['category'] = category!.toJson();
     }
@@ -217,72 +229,59 @@ class WithProducts {
   }
 }
 
-class Category {
+class MainCategory {
   int? id;
-  String? categoryType;
-  String? categoryName;
-  int? status;
-  String? createdAt;
-  String? updatedAt;
-  dynamic deletedAt;
+  String? mainCategoryName;
 
-  Category(
-      {this.id,
-      this.categoryType,
-      this.categoryName,
-      this.status,
-      this.createdAt,
-      this.updatedAt,
-      this.deletedAt});
+  MainCategory({this.id, this.mainCategoryName});
 
-  Category.fromJson(Map<String, dynamic> json) {
+  MainCategory.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    categoryType = json['category_type'];
-    categoryName = json['category_name'];
-    status = json['status'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
-    deletedAt = json['deleted_at'];
+    mainCategoryName = json['main_category_name'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
-    data['category_type'] = categoryType;
+    data['main_category_name'] = mainCategoryName;
+    return data;
+  }
+}
+
+class Category {
+  int? id;
+  String? categoryName;
+
+  Category({this.id, this.categoryName});
+
+  Category.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    categoryName = json['category_name'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
     data['category_name'] = categoryName;
-    data['status'] = status;
-    data['created_at'] = createdAt;
-    data['updated_at'] = updatedAt;
-    data['deleted_at'] = deletedAt;
     return data;
   }
 }
 
 class WithCategory {
   int? id;
-  int? categoryId;
   String? brand;
-  String? createdAt;
-  String? updatedAt;
 
-  WithCategory(
-      {this.id, this.categoryId, this.brand, this.createdAt, this.updatedAt});
+  WithCategory({this.id, this.brand});
 
   WithCategory.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    categoryId = json['category_id'];
     brand = json['brand'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
-    data['category_id'] = categoryId;
     data['brand'] = brand;
-    data['created_at'] = createdAt;
-    data['updated_at'] = updatedAt;
     return data;
   }
 }
@@ -439,6 +438,7 @@ class WithRestaurant {
     return data;
   }
 }
+
 class AcceptedByUser {
   int? id;
   String? fullname;

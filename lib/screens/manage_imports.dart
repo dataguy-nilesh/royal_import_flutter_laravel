@@ -77,11 +77,19 @@ class _ManageImportsScreenState extends State<ManageImportsScreen> {
               ? const Center(child: Text('No Data'))
               : ListView.builder(
                   itemCount: list
-                      .where((user) => user.type?.toLowerCase() == 'importer')
+                      .where((user) =>
+                          user.type?.toLowerCase() !=
+                              EmpType.driver.getStringValue() &&
+                          user.type?.toLowerCase() !=
+                              EmpType.admin.getStringValue())
                       .length,
                   itemBuilder: (context, index) {
                     final user = list
-                        .where((user) => user.type?.toLowerCase() == 'importer')
+                        .where((user) =>
+                            user.type?.toLowerCase() !=
+                                EmpType.driver.getStringValue() &&
+                            user.type?.toLowerCase() !=
+                                EmpType.admin.getStringValue())
                         .toList()[index];
                     Status? status =
                         statusFromString(user.status!.toLowerCase());

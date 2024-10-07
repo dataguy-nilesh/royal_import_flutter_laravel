@@ -23,6 +23,7 @@ class CategoryModel {
 }
 
 class Data {
+  String? mainCategoryId;
   String? categoryName;
   String? categoryType;
   String? updatedAt;
@@ -30,13 +31,15 @@ class Data {
   int? id;
 
   Data(
-      {this.categoryName,
+      {this.mainCategoryId,
+      this.categoryName,
       this.categoryType,
       this.updatedAt,
       this.createdAt,
       this.id});
 
   Data.fromJson(Map<String, dynamic> json) {
+    mainCategoryId = json['main_category_id'];
     categoryName = json['category_name'];
     categoryType = json['category_type'];
     updatedAt = json['updated_at'];
@@ -46,6 +49,7 @@ class Data {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+    data['main_category_id'] = mainCategoryId;
     data['category_name'] = categoryName;
     data['category_type'] = categoryType;
     data['updated_at'] = updatedAt;

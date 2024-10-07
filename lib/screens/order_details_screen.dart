@@ -1,10 +1,11 @@
 import 'dart:developer';
 import 'dart:io';
+import 'package:app/models/main_category_list.dart';
 import 'package:app/models/restaurant-list.dart';
+import 'package:app/repository/main_category.dart';
 import 'package:app/screens/update_order_screen.dart';
 import 'package:app/screens/view_resturant_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app/constants/image.dart';
 import 'package:app/constants/strings.dart';
 import 'package:app/cubit/order/order-cubit.dart';
 import 'package:app/cubit/order/order-state.dart';
@@ -211,58 +212,61 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             padding: const EdgeInsets.all(4.0),
                             child: Row(
                               children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(4.0),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: Image.network(
-                                      product?.withProducts?.image != null
-                                          ? '${APIConst.productImage}${product?.withProducts?.image?.replaceAll('"', "")}'
-                                          : defualtNoImage,
-                                      height: 80,
-                                      width: 80,
-                                      fit: BoxFit.fill,
-                                      errorBuilder:
-                                          (context, error, stackTrace) =>
-                                              const SizedBox(
-                                        height: 80,
-                                        width: 80,
-                                        child: Icon(
-                                            Icons.image_not_supported_outlined),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const Gap(10),
+                                // Padding(
+                                //   padding: const EdgeInsets.all(4.0),
+                                //   child: ClipRRect(
+                                //     borderRadius: BorderRadius.circular(10),
+                                //     child: Image.network(
+                                //       product?.withProducts?.image != null
+                                //           ? '${APIConst.productImage}${product?.withProducts?.image?.replaceAll('"', "")}'
+                                //           : defualtNoImage,
+                                //       height: 80,
+                                //       width: 80,
+                                //       fit: BoxFit.fill,
+                                //       errorBuilder:
+                                //           (context, error, stackTrace) =>
+                                //               const SizedBox(
+                                //         height: 80,
+                                //         width: 80,
+                                //         child: Icon(
+                                //             Icons.image_not_supported_outlined),
+                                //       ),
+                                //     ),
+                                //   ),
+                                // ),
+                                // const Gap(10),
                                 Expanded(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      CustomeText(
-                                        text:
-                                            "${product?.withProducts?.withCategory?.brand} ${product?.withProducts?.desc}",
-                                        color: black,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                      const Gap(5),
-                                      CustomeText(
-                                        text:
-                                            "${product?.withProducts?.category?.categoryName} (${product?.withProducts?.category?.categoryType})",
-                                        color: black,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                      const Gap(5),
-                                      CustomeText(
-                                        text: "Qty ${product?.qty}",
-                                        color: black,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      )
-                                    ],
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(5.0),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        CustomeText(
+                                          text:
+                                              "${product?.withProducts?.withCategory?.brand} ${product?.withProducts?.desc} ${product?.withProducts?.category?.categoryName} (${product?.withProducts?.mainCategory?.mainCategoryName})",
+                                          color: black,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        // const Gap(5),
+                                        // CustomeText(
+                                        //   text:
+                                        //       "${product?.withProducts?.category?.categoryName} (${product?.withProducts?.category?.categoryType})",
+                                        //   color: black,
+                                        //   fontSize: 15,
+                                        //   fontWeight: FontWeight.w700,
+                                        // ),
+                                        const Gap(5),
+                                        CustomeText(
+                                          text: "Qty ${product?.qty}",
+                                          color: black,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        )
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 const Gap(10),
@@ -279,7 +283,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               child: Column(
                 children: [
                   if (type?.toLowerCase() ==
-                      EmpType.importer.getStringValue().toLowerCase())
+                          EmpType.restaurant.getStringValue().toLowerCase() ||
+                      type?.replaceAll(' ', "").toLowerCase() ==
+                          EmpType.retailShop.getStringValue().toLowerCase() ||
+                      type?.toLowerCase() ==
+                          EmpType.wholesaler.getStringValue().toLowerCase())
                     Row(
                       children: (widget.order.orders?.first.status != 'Pending')
                           ? [
@@ -438,39 +446,57 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       barrierDismissible: false,
       builder: (context) => const LoadingWidget(),
     );
-    var file = await generateInvoice(
-      Invoice(
-          products: widget.order.orders ?? [],
-          customerName: widget.order.orders?.first.user?.fullname ?? '',
-          customerAddress:
-              widget.order.orders?.first.user?.withRestaurant?.first.address ??
-                  '',
-          invoiceNumber: widget.order.receiptNo.toString(),
-          tax: 0,
-          paymentInfo:
-              "7 Longitude Ave, Nearabup W.A. 6031 \nPH: (08) 93039443 FAX:(08) 93039443",
-          baseColor: PdfColors.grey800,
-          accentColor: PdfColors.amber,
-          acceptedBy:
-              widget.order.orders?.first.acceptedByUser?.fullname ?? ''),
-    );
-    print("File : ${file?.path}");
-    try {
-      hideLoadingWidget(context);
-      AddReceiptUrlModel addReceiptUrlModel = await OrderAPI()
-          .addReceiptUrl(widget.order.receiptNo.toString(), file);
-      if (addReceiptUrlModel.success == true) {
-        log(type.toString());
-        if (type?.toLowerCase() ==
-            EmpType.driver.getStringValue().toLowerCase()) {
-          ChangeOrderStatusModel orderStatusModel = await OrderAPI().change({
-            'receipt_no': widget.order.receiptNo.toString(),
-            'status': 'Confirmed',
-            'accepted_by': uid.toString()
-          });
-          if (orderStatusModel.success == true) {
-            Navigator.pop(context);
 
+    MainCategoryListModel mainCategoryListModel =
+        await MainCategoryAPI().list();
+
+    if (mainCategoryListModel.success == true) {
+      log("Length : ${mainCategoryListModel.data!.length}");
+      var file = await generateInvoice(
+        Invoice(
+            products: widget.order.orders ?? [],
+            customerName: widget.order.orders?.first.user?.fullname ?? '',
+            customerAddress: widget
+                    .order.orders?.first.user?.withRestaurant?.first.address ??
+                '',
+            invoiceNumber: widget.order.receiptNo.toString(),
+            tax: 0,
+            paymentInfo:
+                "7 Longitude Ave, Nearabup W.A. 6031 \nPH: (08) 93039443 FAX:(08) 93039443",
+            baseColor: PdfColors.grey800,
+            accentColor: PdfColors.amber,
+            acceptedBy:
+                widget.order.orders?.first.acceptedByUser?.fullname ?? '',
+            mainCategoryList: mainCategoryListModel.data!,
+            acceptedAt: widget.order.orders?.first.acceptedAt??''
+            ),
+      );
+      print("File : ${file?.path}");
+      try {
+        hideLoadingWidget(context);
+        AddReceiptUrlModel addReceiptUrlModel = await OrderAPI()
+            .addReceiptUrl(widget.order.receiptNo.toString(), file);
+        if (addReceiptUrlModel.success == true) {
+          log(type.toString());
+          if (type?.toLowerCase() ==
+              EmpType.driver.getStringValue().toLowerCase()) {
+            ChangeOrderStatusModel orderStatusModel = await OrderAPI().change({
+              'receipt_no': widget.order.receiptNo.toString(),
+              'status': 'Confirmed',
+              'accepted_by': uid.toString()
+            });
+            if (orderStatusModel.success == true) {
+              Navigator.pop(context);
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ViewReceiptPage(url: file!.path),
+                ),
+              );
+            }
+          } else {
+            Navigator.pop(context);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -478,20 +504,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ),
             );
           }
-        } else {
-          Navigator.pop(context);
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ViewReceiptPage(url: file!.path),
-            ),
-          );
         }
+      } catch (e) {
+        hideLoadingWidget(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Receipt Not downloaded')));
       }
-    } catch (e) {
-      hideLoadingWidget(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Receipt Not downloaded')));
+    } else {
+      Fluttertoast.showToast(msg: 'Something went wrong. Please try again!');
     }
   }
 

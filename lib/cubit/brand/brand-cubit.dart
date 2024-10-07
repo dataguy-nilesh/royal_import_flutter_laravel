@@ -51,11 +51,12 @@ class BrandCubit extends Cubit<BrandState> {
     }
   }
 
-  addProduct(String catId, String brandId, File? image, String desc) async {
+  addProduct(String catId, String brandId, File? image, String desc,
+      String mainCatId) async {
     try {
       emit(AddProductLoading());
       AddProductModel addProductModel =
-          await productAPI.add(catId, brandId, image, desc);
+          await productAPI.add(catId, brandId, image, desc, mainCatId);
       emit(AddProductLoaded(addProductModel: addProductModel));
     } catch (e) {
       emit(AddProductError());
@@ -77,12 +78,12 @@ class BrandCubit extends Cubit<BrandState> {
     emit(ExpandProduct(index: index, expand: expand));
   }
 
-  updateProduct(
-      String id, String catId, String brandId, File? image, String desc) async {
+  updateProduct(String id, String catId, String brandId, File? image,
+      String desc, String mainCatId) async {
     try {
       emit(UpdateProductLoading());
       UpdateProductModel updateProductModel =
-          await productAPI.update(id, catId, brandId, image, desc);
+          await productAPI.update(id, catId, brandId, image, desc, mainCatId);
       emit(UpdateProductLoaded(updateProductModel: updateProductModel));
     } catch (e) {
       emit(UpdateProductError());

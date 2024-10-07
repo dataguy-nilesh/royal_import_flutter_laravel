@@ -13,13 +13,14 @@ import 'package:http/http.dart' as http;
 class PartnerAPI {
   Future<PartnerListModel> list(String id) async {
     Uri uri = Uri.parse('${APIConst.partnerList}$id');
-
+    log(uri.toString());
     String? token = await SessionManager().getAPIToken();
 
     return http.get(uri, headers: {
       'Accept': 'application/json',
       'Authorization': 'Bearer $token'
     }).then((http.Response response) {
+      log(response.body);
       return PartnerListModel.fromJson(jsonDecode(response.body));
     });
   }

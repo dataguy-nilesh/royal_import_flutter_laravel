@@ -23,7 +23,8 @@ class CartAPI {
     });
   }
 
-  Future<AddCartModel> add(String userId, String productId) async {
+  Future<AddCartModel> add(
+      String userId, String productId, String mainCategoryId) async {
     Uri uri = Uri.parse(APIConst.addCart);
     log(userId.toString());
     String? token = await SessionManager().getAPIToken();
@@ -33,7 +34,8 @@ class CartAPI {
       'Authorization': 'Bearer $token'
     }, body: {
       'user_id': userId,
-      'product_id': productId
+      'product_id': productId,
+      'main_category_id': mainCategoryId
     }).then((http.Response response) {
       log(response.body);
       return AddCartModel.fromJson(jsonDecode(response.body));
@@ -54,8 +56,8 @@ class CartAPI {
     });
   }
 
-  Future<DeleteCartModel> delete(String cartId)async{
-       Uri uri = Uri.parse('${APIConst.removeCartItem}$cartId');
+  Future<DeleteCartModel> delete(String cartId) async {
+    Uri uri = Uri.parse('${APIConst.removeCartItem}$cartId');
     log(uri.toString());
     String? token = await SessionManager().getAPIToken();
 

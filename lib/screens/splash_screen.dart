@@ -3,9 +3,9 @@ import 'package:app/models/check_login_status.dart';
 import 'package:app/models/login.dart';
 import 'package:app/repository/auth.dart';
 import 'package:app/screens/admin/admin_home_screen.dart';
-import 'package:app/screens/home_screen.dart';
 import 'package:app/screens/login_screen.dart';
 import 'package:app/screens/manager/manager_home_screen.dart';
+import 'package:app/screens/view_products_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../utils/session_manager.dart';
@@ -40,8 +40,12 @@ class _SplashScreenState extends State<SplashScreen> {
             switch (loginModel.data?.type?.toLowerCase()) {
               case 'admin':
                 return const AdminDashboard();
-              case 'importer':
-                return const RestaurantDashboardPage();
+              case 'retailer':
+                return const ProductsListScreen();
+              case 'restaurant':
+                return const ProductsListScreen();
+              case 'wholesaler':
+                return const ProductsListScreen();
               case 'driver':
                 return const ManagerDashboard();
               default:
@@ -51,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
         } else {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const LoginScreen()),
-            (route) => false, 
+            (route) => false,
           );
         }
       }

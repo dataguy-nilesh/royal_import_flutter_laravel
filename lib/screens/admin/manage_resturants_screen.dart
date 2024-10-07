@@ -1,4 +1,3 @@
-import 'package:app/constants/strings.dart';
 import 'package:app/cubit/restaurant/restaurant-cubit.dart';
 import 'package:app/cubit/restaurant/restaurant-state.dart';
 import 'package:app/models/restaurant-list.dart';
@@ -60,14 +59,15 @@ class _ManageResturantsScreenState extends State<ManageResturantsScreen> {
                       builder: (context) =>
                           RestaurantViewPage(restaurantData: resturant),
                     )),
-                    leading: CircleAvatar(
-                      minRadius: 30,
-                      maxRadius: 30,
-                      backgroundImage: NetworkImage(
-                        '${APIConst.restaurantImage}${resturant.bImage?.replaceAll('"', "").toString()}',
-                      ),
-                    ),
+                    // leading: CircleAvatar(
+                    //   minRadius: 30,
+                    //   maxRadius: 30,
+                    //   backgroundImage: NetworkImage(
+                    //     '${APIConst.restaurantImage}${resturant.bImage?.replaceAll('"', "").toString()}',
+                    //   ),
+                    // ),
                     title: Text(resturant.businessName ?? ''),
+
                     // subtitle: Text(resturant.contactNo),
                   ),
                 );

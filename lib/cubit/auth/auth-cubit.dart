@@ -11,13 +11,13 @@ class AuthCubit extends Cubit<AuthState> {
   AuthCubit(this.authAPI) : super(AuthInitiate());
 
   signUp(Map<String, dynamic> req) async {
-    try {
-      emit(SignUpLoading());
-      RegistrationModel registrationModel = await authAPI.signUp(req);
-      emit(SignUpLoaded(registrationModel: registrationModel));
-    } catch (e) {
-      emit(SignUpError());
-    }
+    // try {
+    emit(SignUpLoading());
+    RegistrationModel registrationModel = await authAPI.signUp(req);
+    emit(SignUpLoaded(registrationModel: registrationModel));
+    // } catch (e) {
+    //   emit(SignUpError());
+    // }
   }
 
   login(Map<String, dynamic> req) async {
@@ -31,13 +31,13 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   send(String email) async {
-    //try {
+    try {
       emit(ForgetPswLoading());
       EmailSendModel emailSendModel = await authAPI.send(email);
       emit(ForgetPswLoaded(emailSendModel: emailSendModel));
-    // } catch (e) {
-    //   emit(ForgetPswError());
-    // }
+    } catch (e) {
+      emit(ForgetPswError());
+    }
   }
 
   reset(String code, String psw, String confirmPsw) async {

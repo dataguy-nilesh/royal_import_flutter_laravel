@@ -10,6 +10,9 @@ class CategoryCubit extends Cubit<CategoryState> {
   CategoryAPI categoryAPI;
   CategoryCubit(this.categoryAPI) : super(CategoryInitial());
 
+  Map<String, bool> expandedSubcategories = {};
+
+
   add(Map<String, dynamic> req) async {
     try {
       emit(AddCategoryLoading());
@@ -63,6 +66,17 @@ class CategoryCubit extends Cubit<CategoryState> {
     } catch (e) {
       emit(DeleteCategoryError());
     }
+  }
+
+   void toggleSubCategoryExpansion(String subCategoryId) {
+    expandedSubcategories[subCategoryId] =
+        !(expandedSubcategories[subCategoryId] ?? false);
+    emit(ToggleSubCategoryExpansion()); // Emit a state to update the UI
+  }
+
+  // Check if a subcategory is expanded
+  bool? isSubCategoryExpanded(String subCategoryId) {
+    return expandedSubcategories[subCategoryId];
   }
 
 //   list() async {

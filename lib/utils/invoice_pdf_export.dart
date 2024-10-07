@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:app/models/main_category_list.dart';
 import 'package:app/models/order-list.dart';
 import 'package:app/utils/extensions.dart';
 import 'package:app/utils/pdf_export_utils.dart';
@@ -23,7 +24,9 @@ class Invoice {
       required this.paymentInfo,
       required this.baseColor,
       required this.accentColor,
-      required this.acceptedBy});
+      required this.acceptedBy,
+      required this.mainCategoryList,
+      required this.acceptedAt});
 
   final List<Orders> products;
   final String customerName;
@@ -34,6 +37,8 @@ class Invoice {
   final PdfColor baseColor;
   final PdfColor accentColor;
   final String acceptedBy;
+  final List<MainCategoryData> mainCategoryList;
+  final dynamic acceptedAt;
 
   static const _darkColor = PdfColors.blueGrey800;
   static const _lightColor = PdfColors.white;
@@ -68,8 +73,8 @@ class Invoice {
         build: (context) => [
           _contentTable(context),
           pw.SizedBox(height: 20),
-          _contentFooter(context),
-          pw.SizedBox(height: 20),
+          // _contentFooter(context),
+          // pw.SizedBox(height: 20),
         ],
       ),
     );
@@ -103,13 +108,13 @@ class Invoice {
                       fontSize: 8,
                     ),
                   ),
-                  pw.SizedBox(height: 5),
-                  pw.Text(
-                    '7 Longitude Ave, \nNearabup W.A. 6031,\nMOB: 0430118911, \nPH: (08) 93039443, \nFAX:(08) 93039443.',
-                    style: const pw.TextStyle(
-                      fontSize: 10,
-                    ),
-                  ),
+                  // pw.SizedBox(height: 5),
+                  // pw.Text(
+                  //   '7 Longitude Ave, \nNearabup W.A. 6031,\nMOB: 0430118911, \nPH: (08) 93039443, \nFAX:(08) 93039443.',
+                  //   style: const pw.TextStyle(
+                  //     fontSize: 10,
+                  //   ),
+                  // ),
                   pw.SizedBox(height: 10),
                   pw.Text(
                     "To",
@@ -145,12 +150,12 @@ class Invoice {
                   child: pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.end,
                     children: [
-                      pw.Image(
-                        pw.MemoryImage(imageData),
-                        width: 125,
-                        height: 60,
-                        fit: pw.BoxFit.fill,
-                      ),
+                      // pw.Image(
+                      //   pw.MemoryImage(imageData),
+                      //   width: 125,
+                      //   height: 60,
+                      //   fit: pw.BoxFit.fill,
+                      // ),
                       pw.SizedBox(height: 20),
                       pw.Table(
                         // border: pw.TableBorder.all(),
@@ -166,17 +171,13 @@ class Invoice {
                                     crossAxisAlignment:
                                         pw.CrossAxisAlignment.start,
                                     children: [
-                                      pw.Text("Invoice No."),
-                                      pw.SizedBox(height: 2),
-                                      pw.Text("Invoice Date."),
-                                      pw.SizedBox(height: 2),
-                                      pw.Text("Account No."),
-                                      pw.SizedBox(height: 2),
-                                      pw.Text("Sales Rep."),
-                                      pw.SizedBox(height: 2),
                                       pw.Text("Order No."),
                                       pw.SizedBox(height: 2),
-                                      pw.Text("Accepted By."),
+                                      pw.Text("Order Date."),
+                                      pw.SizedBox(height: 2),
+                                      pw.Text("Create Time."),
+                                      pw.SizedBox(height: 2),
+                                      pw.Text("Accepted Time.")
                                     ],
                                   ),
                                 ),
@@ -188,15 +189,21 @@ class Invoice {
                                         children: [
                                           pw.Text(invoiceNumber),
                                           pw.SizedBox(height: 2),
-                                          pw.Text(_formatDate(DateTime.now())),
+                                          pw.Text(_formatDate(DateTime.parse(
+                                              products.first.createdAt
+                                                  .toString()))),
                                           pw.SizedBox(height: 2),
-                                          pw.Text("-"),
+                                          pw.Text(DateFormat.jm().format(
+                                              DateTime.parse(products
+                                                  .first.createdAt
+                                                  .toString()))),
                                           pw.SizedBox(height: 2),
-                                          pw.Text("-"),
-                                          pw.SizedBox(height: 2),
-                                          pw.Text("-"),
-                                          pw.SizedBox(height: 2),
-                                          pw.Text(acceptedBy)
+                                          pw.Text(acceptedAt == null
+                                              ? '-'
+                                              : DateFormat.jm().format(
+                                                  DateTime.parse(products
+                                                      .first.acceptedAt
+                                                      .toString()))),
                                         ]))
                               ])
                         ],
@@ -368,24 +375,271 @@ class Invoice {
     );
   }
 
+  // pw.Widget _contentTable(pw.Context context) {
+  //   const tableHeaders = ['Qty', 'Item Description', 'Price', 'Tax', 'Total'];
+
+  //   final groceryList = <Orders>[];
+  //   final dairyList = <Orders>[];
+  //   final frozenList = <Orders>[];
+
+  //   for (var element in (products)) {
+  //     switch (element.withProducts?.category?.categoryType) {
+  //       case "Grocery":
+  //         groceryList.add(element);
+  //         break;
+  //       case "Dairy":
+  //         dairyList.add(element);
+  //         break;
+  //       case "Frozen":
+  //         frozenList.add(element);
+  //         break;
+  //     }
+  //   }
+
+  //   return pw.Table(
+  //     columnWidths: {
+  //       0: const pw.FixedColumnWidth(25),
+  //       1: const pw.FlexColumnWidth(),
+  //       2: const pw.FixedColumnWidth(30),
+  //       3: const pw.FixedColumnWidth(30),
+  //       4: const pw.FixedColumnWidth(30),
+  //     },
+  //     border: pw.TableBorder.all(
+  //       color: PdfColors.grey400,
+  //       style: pw.BorderStyle.dashed,
+  //       width: 0.5,
+  //     ),
+  //     children: [
+  //       pw.TableRow(
+  //         decoration: pw.BoxDecoration(
+  //           borderRadius: const pw.BorderRadius.all(pw.Radius.circular(2)),
+  //           color: PdfColors.grey300,
+  //           border: pw.Border.all(),
+  //         ),
+  //         children: [
+  //           ...tableHeaders
+  //               .map(
+  //                 (e) => pw.Padding(
+  //                   padding: const pw.EdgeInsets.all(2),
+  //                   child: pw.Text(
+  //                     e,
+  //                     style: const pw.TextStyle(
+  //                       color: PdfColors.black,
+  //                       fontSize: 8,
+  //                     ),
+  //                   ),
+  //                 ),
+  //               )
+  //               .toList(),
+  //         ],
+  //       ),
+  //       if (groceryList.isNotEmpty)
+  //         pw.TableRow(
+  //           decoration: pw.BoxDecoration(
+  //             border: pw.Border.all(color: PdfColors.black),
+  //           ),
+  //           children: [
+  //             pw.Text(""),
+  //             pw.Text(
+  //               "Grocery",
+  //               style: pw.TextStyle(
+  //                 color: PdfColors.black,
+  //                 fontSize: 10,
+  //                 fontBold: pw.Font.timesBold(),
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ...groceryList
+  //           .map((e) => pw.TableRow(
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('${e.qty}',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text(
+  //                         '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                 ],
+  //               ))
+  //           .toList(),
+  //       if (frozenList.isNotEmpty)
+  //         pw.TableRow(
+  //           decoration: pw.BoxDecoration(
+  //             border: pw.Border.all(color: PdfColors.black, width: 1),
+  //           ),
+  //           children: [
+  //             pw.Text(""),
+  //             pw.Text(
+  //               "Frozen",
+  //               style: const pw.TextStyle(
+  //                 color: PdfColors.black,
+  //                 fontSize: 8,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ...frozenList
+  //           .map((e) => pw.TableRow(
+  //                 children: [
+  //                   // ...List.generate(
+  //                   //   5,
+  //                   //   (index) => pw.Padding(
+  //                   //     padding: const pw.EdgeInsets.all(2),
+  //                   //     child: pw.Text(
+  //                   //       '${e.withCategory?.brand} ${e.desc} ${e.category?.categoryName}',
+  //                   //       style: const pw.TextStyle(
+  //                   //         color: PdfColors.black,
+  //                   //         fontSize: 8,
+  //                   //       ),
+  //                   //     ),
+  //                   //   ),
+  //                   // ).toList()
+
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('${e.qty}',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text(
+  //                         '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                 ],
+  //               ))
+  //           .toList(),
+  //       if (dairyList.isNotEmpty)
+  //         pw.TableRow(
+  //           decoration: pw.BoxDecoration(
+  //             border: pw.Border.all(color: PdfColors.black),
+  //           ),
+  //           children: [
+  //             pw.Text(""),
+  //             pw.Text(
+  //               "Dairy",
+  //               style: const pw.TextStyle(
+  //                 color: PdfColors.black,
+  //                 fontSize: 8,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ...dairyList
+  //           .map((e) => pw.TableRow(
+  //                 children: [
+  //                   // ...List.generate(
+  //                   //     5,
+  //                   //     (index) => pw.Padding(
+  //                   //         padding: const pw.EdgeInsets.all(2),
+  //                   //         child: pw.Text(
+  //                   //           '${e.withCategory?.brand} ${e.desc} ${e.category?.categoryName}',
+  //                   //           style: const pw.TextStyle(
+  //                   //             color: PdfColors.black,
+  //                   //             fontSize: 8,
+  //                   //           ),
+  //                   //         ))).toList()
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('${e.qty}',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text(
+  //                         '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: const pw.EdgeInsets.all(2),
+  //                     child: pw.Text('',
+  //                         style: const pw.TextStyle(
+  //                             color: PdfColors.black, fontSize: 8)),
+  //                   ),
+  //                 ],
+  //               ))
+  //           .toList(),
+  //     ],
+  //   );
+  // }
+
   pw.Widget _contentTable(pw.Context context) {
     const tableHeaders = ['Qty', 'Item Description', 'Price', 'Tax', 'Total'];
 
-    final groceryList = <Orders>[];
-    final dairyList = <Orders>[];
-    final frozenList = <Orders>[];
+    List<MainCategoryData> mainCategories = mainCategoryList
+      ..sort((a, b) => a.position!.compareTo(b.position!));
+    Map<String, List<Orders>> categoryWiseOrders = {};
 
-    for (var element in (products)) {
-      switch (element.withProducts?.category?.categoryType) {
-        case "Grocery":
-          groceryList.add(element);
-          break;
-        case "Dairy":
-          dairyList.add(element);
-          break;
-        case "Frozen":
-          frozenList.add(element);
-          break;
+    for (var category in mainCategories) {
+      categoryWiseOrders[category.mainCategoryName!] = [];
+    }
+
+    // Categorize products based on the dynamic main category list
+    for (var element in products) {
+      String? categoryType =
+          element.withProducts?.mainCategory?.mainCategoryName;
+      if (categoryType != null &&
+          categoryWiseOrders.containsKey(categoryType)) {
+        categoryWiseOrders[categoryType]?.add(element);
       }
     }
 
@@ -409,184 +663,56 @@ class Invoice {
             color: PdfColors.grey300,
             border: pw.Border.all(),
           ),
-          children: [
-            ...tableHeaders
-                .map(
-                  (e) => pw.Padding(
-                    padding: const pw.EdgeInsets.all(2),
-                    child: pw.Text(
-                      e,
-                      style: const pw.TextStyle(
-                        color: PdfColors.black,
-                        fontSize: 8,
-                      ),
+          children: tableHeaders
+              .map(
+                (e) => pw.Padding(
+                  padding: const pw.EdgeInsets.all(2),
+                  child: pw.Text(
+                    e,
+                    style: const pw.TextStyle(
+                      color: PdfColors.black,
+                      fontSize: 8,
                     ),
                   ),
-                )
-                .toList(),
-          ],
+                ),
+              )
+              .toList(),
         ),
-        if (groceryList.isNotEmpty)
-          pw.TableRow(
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.black),
-            ),
-            children: [
-              pw.Text(""),
-              pw.Text(
-                "Grocery",
-                style: pw.TextStyle(
-                  color: PdfColors.black,
-                  fontSize: 10,
-                  fontBold: pw.Font.timesBold(),
-                ),
-              ),
-            ],
-          ),
-        ...groceryList
-            .map((e) => pw.TableRow(
-                  children: [
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('${e.qty}',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text(
-                          '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                  ],
-                ))
-            .toList(),
-        if (frozenList.isNotEmpty)
-          pw.TableRow(
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.black, width: 1),
-            ),
-            children: [
-              pw.Text(""),
-              pw.Text(
-                "Frozen",
-                style: const pw.TextStyle(
-                  color: PdfColors.black,
-                  fontSize: 8,
-                ),
-              ),
-            ],
-          ),
-        ...frozenList
-            .map((e) => pw.TableRow(
-                  children: [
-                    // ...List.generate(
-                    //   5,
-                    //   (index) => pw.Padding(
-                    //     padding: const pw.EdgeInsets.all(2),
-                    //     child: pw.Text(
-                    //       '${e.withCategory?.brand} ${e.desc} ${e.category?.categoryName}',
-                    //       style: const pw.TextStyle(
-                    //         color: PdfColors.black,
-                    //         fontSize: 8,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ).toList()
+        // Iterate through each category and render rows dynamically
+        ...mainCategories.expand((category) {
+          final productList =
+              categoryWiseOrders[category.mainCategoryName] ?? [];
+          if (productList.isEmpty) return [];
 
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('${e.qty}',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text(
-                          '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('',
-                          style: const pw.TextStyle(
-                              color: PdfColors.black, fontSize: 8)),
-                    ),
-                  ],
-                ))
-            .toList(),
-        if (dairyList.isNotEmpty)
-          pw.TableRow(
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.black),
-            ),
-            children: [
-              pw.Text(""),
-              pw.Text(
-                "Dairy",
-                style: const pw.TextStyle(
-                  color: PdfColors.black,
-                  fontSize: 8,
-                ),
+          return [
+            pw.TableRow(
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.black),
               ),
-            ],
-          ),
-        ...dairyList
-            .map((e) => pw.TableRow(
+              children: [
+                pw.Text(""),
+                pw.Text(
+                  category.mainCategoryName!,
+                  style: pw.TextStyle(
+                    color: PdfColors.black,
+                    fontSize: 10,
+                    fontBold: pw.Font.timesBold(),
+                  ),
+                ),
+              ],
+            ),
+            ...productList.map((product) => pw.TableRow(
                   children: [
-                    // ...List.generate(
-                    //     5,
-                    //     (index) => pw.Padding(
-                    //         padding: const pw.EdgeInsets.all(2),
-                    //         child: pw.Text(
-                    //           '${e.withCategory?.brand} ${e.desc} ${e.category?.categoryName}',
-                    //           style: const pw.TextStyle(
-                    //             color: PdfColors.black,
-                    //             fontSize: 8,
-                    //           ),
-                    //         ))).toList()
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(2),
-                      child: pw.Text('${e.qty}',
+                      child: pw.Text('${product.qty}',
                           style: const pw.TextStyle(
                               color: PdfColors.black, fontSize: 8)),
                     ),
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(2),
                       child: pw.Text(
-                          '${e.withProducts?.withCategory?.brand} ${e.withProducts?.desc} ${e.withProducts?.category?.categoryName}',
+                          '${product.withProducts?.withCategory?.brand} ${product.withProducts?.desc} ${product.withProducts?.category?.categoryName}',
                           style: const pw.TextStyle(
                               color: PdfColors.black, fontSize: 8)),
                     ),
@@ -610,56 +736,10 @@ class Invoice {
                     ),
                   ],
                 ))
-            .toList(),
+          ];
+        }).toList(),
       ],
     );
-
-    // return pw.Table.fromTextArray(
-    //   cellAlignment: pw.Alignment.centerLeft,
-    //   headerDecoration: pw.BoxDecoration(
-    //     borderRadius: const pw.BorderRadius.all(pw.Radius.circular(2)),
-    //     color: baseColor,
-    //   ),
-    //   headerHeight: 12,
-    //   cellHeight: 12,
-    //   cellAlignments: {
-    //     0: pw.Alignment.centerLeft,
-    //     1: pw.Alignment.centerLeft,
-    //     2: pw.Alignment.centerRight,
-    //     3: pw.Alignment.center,
-    //     4: pw.Alignment.centerRight,
-    //   },
-    //   headerStyle: pw.TextStyle(
-    //     color: _baseTextColor,
-    //     fontSize: 8,
-    //     fontWeight: pw.FontWeight.bold,
-    //   ),
-    //   cellStyle: const pw.TextStyle(
-    //     color: _darkColor,
-    //     fontSize: 8,
-    //   ),
-    //   rowDecoration: pw.BoxDecoration(
-    //     border: pw.Border.fromBorderSide(
-    //       pw.BorderSide(
-    //         color: accentColor,
-    //         width: .1,
-    //       ),
-    //     ),
-    //   ),
-    //   headers: List<String>.generate(
-    //     tableHeaders.length,
-    //     (col) => tableHeaders[col],
-    //   ),
-    //   data: List<List<String>>.generate(
-    //     l.length,
-    //     (row) {
-    //       return List<String>.generate(
-    //         tableHeaders.length,
-    //         (col) => l[row].getIndex(col),
-    //       );
-    //     },
-    //   ),
-    // );
   }
 }
 

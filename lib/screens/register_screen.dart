@@ -2,7 +2,6 @@ import 'package:app/constants/enums.dart';
 import 'package:app/cubit/auth/ath-state.dart';
 import 'package:app/cubit/auth/auth-cubit.dart';
 import 'package:app/screens/login_screen.dart';
-import 'package:app/utils/extensions.dart';
 import 'package:app/utils/session_manager.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +27,8 @@ class _RegisterPageState extends State<RegisterPage> {
   bool passSecure = true;
   bool confirmPassSecure = true;
   bool isLoading = false;
-
+  final TextEditingController _businessTypeController =
+      TextEditingController(text: "Restaurant");
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _contactNoController = TextEditingController();
@@ -44,7 +44,7 @@ class _RegisterPageState extends State<RegisterPage> {
         'email': _emailController.text,
         'contactNo': _contactNoController.text,
         'password': _passwordController.text,
-        'type': loginType.getStringValue().toCapitalized()
+        'type': _businessTypeController.text
       };
       context.read<AuthCubit>().signUp(req);
     }
@@ -110,13 +110,30 @@ class _RegisterPageState extends State<RegisterPage> {
                   },
                 ),
                 const Gap(12),
-                DropdownButtonFormField<EmpType>(
-                  value: loginType,
-                  items: EmpType.values
-                      .where((e) => e != EmpType.admin)
+                // DropdownButtonFormField<EmpType>(
+                //   value: loginType,
+                //   items: EmpType.values
+                //       .where((e) => e != EmpType.admin)
+                //       .map((e) => DropdownMenuItem(
+                //             value: e,
+                //             child: Text(e.getStringValue()),
+                //           ))
+                //       .toList(),
+                //   style: const TextStyle(fontSize: 16, color: black),
+                //   decoration: const InputDecoration(
+                //     labelText: 'Select Type',
+                //     contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                //   ),
+                //   onChanged: (value) {
+                //     loginType = value ?? EmpType.driver;
+                //   },
+                // ),
+                DropdownButtonFormField<String>(
+                  value: _businessTypeController.text,
+                  items: ["Restaurant", "Retail Shop", "Wholesaler"]
                       .map((e) => DropdownMenuItem(
                             value: e,
-                            child: Text(e.getStringValue()),
+                            child: Text(e),
                           ))
                       .toList(),
                   style: const TextStyle(fontSize: 16, color: black),
@@ -125,7 +142,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     contentPadding: EdgeInsets.symmetric(horizontal: 10),
                   ),
                   onChanged: (value) {
-                    loginType = value ?? EmpType.driver;
+                    _businessTypeController.text = value ?? "Pending";
                   },
                 ),
                 const Gap(12),
@@ -231,6 +248,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               state.registrationModel.message.toString())));
                     }
                   } else if (state is SignUpError) {
+                    Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                         content:
                             Text('Registration failed. Please try again!')));

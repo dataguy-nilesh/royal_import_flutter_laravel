@@ -1,6 +1,5 @@
 import 'dart:developer';
 import 'dart:io';
-import 'package:app/constants/strings.dart';
 import 'package:app/cubit/user/user-cubit.dart';
 import 'package:app/models/login.dart';
 import 'package:app/models/restaurant-list.dart';
@@ -9,7 +8,6 @@ import 'package:app/cubit/restaurant/restaurant-state.dart';
 import 'package:app/screens/home_screen.dart';
 import 'package:app/theme/theme_colors.dart';
 import 'package:app/utils/session_manager.dart';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -38,6 +36,9 @@ class _AddRestaurantDetailsScreenState
   final TextEditingController _abnOrAcnController = TextEditingController();
 
   final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _subController = TextEditingController();
+  final TextEditingController _postCodeController = TextEditingController();
+  final TextEditingController _stateController = TextEditingController();
   final TextEditingController _estMonthlyRequirementController =
       TextEditingController();
   final TextEditingController _businessYearController = TextEditingController();
@@ -100,6 +101,9 @@ class _AddRestaurantDetailsScreenState
     _estMonthlyRequirementController.text =
         widget.data?.estMonthlyReq.toString() ?? "";
     _businessYearController.text = widget.data?.bYear ?? "";
+    _subController.text = widget.data?.sub ?? '';
+    _stateController.text = widget.data?.state ?? '';
+    _postCodeController.text = widget.data?.postcode ?? '';
     setState(() {});
   }
 
@@ -114,10 +118,11 @@ class _AddRestaurantDetailsScreenState
   }
 
   Future<void> uploadRestaurantImage() async {
-    if (_restaurantImage == null && (widget.data?.bImage?.isEmpty ?? true)) {
-      Fluttertoast.showToast(msg: 'Please upload restaurant image.');
-      return;
-    } else if (_tradingNameController.text.isEmpty) {
+    // if (_restaurantImage == null && (widget.data?.bImage?.isEmpty ?? true)) {
+    //   Fluttertoast.showToast(msg: 'Please upload restaurant image.');
+    //   return;
+    // } else
+    if (_tradingNameController.text.isEmpty) {
       Fluttertoast.showToast(msg: 'Please enter trading name');
       return;
     } else if (_businessNameController.text.isEmpty) {
@@ -145,7 +150,10 @@ class _AddRestaurantDetailsScreenState
           _businessYearController.text,
           _restaurantImage,
           _addressController.text,
-          loginModel.data!.id.toString());
+          loginModel.data!.id.toString(),
+          _subController.text,
+          _postCodeController.text,
+          _stateController.text);
     } else {
       context.read<RestaurantCubit>().update(
           widget.data!.id.toString(),
@@ -157,7 +165,10 @@ class _AddRestaurantDetailsScreenState
           _businessYearController.text,
           _restaurantImage,
           _addressController.text,
-          widget.data!.userId.toString());
+          widget.data!.userId.toString(),
+          _subController.text,
+          _postCodeController.text,
+          _stateController.text);
     }
     if (mounted) {
       // Navigator.pop(context);
@@ -192,51 +203,51 @@ class _AddRestaurantDetailsScreenState
               key: _formKey,
               child: ListView(
                 children: [
-                  const Gap(10),
-                  GestureDetector(
-                    onTap: pickRestaurantImage,
-                    child: _restaurantImage != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.file(
-                              _restaurantImage!,
-                              height: 150,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        : widget.data?.bImage != null
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.network(
-                                  '${APIConst.restaurantImage}${widget.data?.bImage?.replaceAll('"', "")}',
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      const SizedBox(
-                                    height: 80,
-                                    width: 80,
-                                    child: Icon(
-                                        Icons.image_not_supported_outlined),
-                                  ),
-                                  height: 150,
-                                  fit: BoxFit.cover,
-                                ),
-                              )
-                            : DottedBorder(
-                                dashPattern: const [15, 8],
-                                strokeWidth: 1.5,
-                                color: darkGrey,
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 150.0,
-                                  color: Colors.grey[200],
-                                  child: Icon(
-                                    Icons.camera_alt,
-                                    size: 80.0,
-                                    color: Colors.grey[400],
-                                  ),
-                                ),
-                              ),
-                  ),
                   const Gap(20),
+                  // GestureDetector(
+                  //   onTap: pickRestaurantImage,
+                  //   child: _restaurantImage != null
+                  //       ? ClipRRect(
+                  //           borderRadius: BorderRadius.circular(10),
+                  //           child: Image.file(
+                  //             _restaurantImage!,
+                  //             height: 150,
+                  //             fit: BoxFit.cover,
+                  //           ),
+                  //         )
+                  //       : widget.data?.bImage != null
+                  //           ? ClipRRect(
+                  //               borderRadius: BorderRadius.circular(10),
+                  //               child: Image.network(
+                  //                 '${APIConst.restaurantImage}${widget.data?.bImage?.replaceAll('"', "")}',
+                  //                 errorBuilder: (context, error, stackTrace) =>
+                  //                     const SizedBox(
+                  //                   height: 80,
+                  //                   width: 80,
+                  //                   child: Icon(
+                  //                       Icons.image_not_supported_outlined),
+                  //                 ),
+                  //                 height: 150,
+                  //                 fit: BoxFit.cover,
+                  //               ),
+                  //             )
+                  //           : DottedBorder(
+                  //               dashPattern: const [15, 8],
+                  //               strokeWidth: 1.5,
+                  //               color: darkGrey,
+                  //               child: Container(
+                  //                 width: double.infinity,
+                  //                 height: 150.0,
+                  //                 color: Colors.grey[200],
+                  //                 child: Icon(
+                  //                   Icons.camera_alt,
+                  //                   size: 80.0,
+                  //                   color: Colors.grey[400],
+                  //                 ),
+                  //               ),
+                  //             ),
+                  // ),
+                  // const Gap(20),
                   DropdownButtonFormField<String>(
                     value: _businessTypeController.text,
                     items: ["Restaurant", "Retail Shop", "Wholesale", "Others"]
@@ -287,6 +298,9 @@ class _AddRestaurantDetailsScreenState
                       if (value?.isEmpty ?? true) {
                         return 'Please enter the ABN or ACN';
                       }
+                      if (value!.length != 12) {
+                        return 'ABN or ACN must be 12 digits long';
+                      }
                       return null;
                     },
                   ),
@@ -297,6 +311,40 @@ class _AddRestaurantDetailsScreenState
                     validator: (value) {
                       if (value?.isEmpty ?? true) {
                         return 'Please enter the address';
+                      }
+                      return null;
+                    },
+                  ),
+                  const Gap(10),
+                  TextFormField(
+                    controller: _subController,
+                    decoration: const InputDecoration(labelText: 'Sub'),
+                    validator: (value) {
+                      if (value?.isEmpty ?? true) {
+                        return 'Please enter the sub';
+                      }
+                      return null;
+                    },
+                  ),
+                  const Gap(10),
+                  TextFormField(
+                    controller: _postCodeController,
+                    decoration: const InputDecoration(labelText: 'Postcode'),
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value?.isEmpty ?? true) {
+                        return 'Please enter the Postcode';
+                      }
+                      return null;
+                    },
+                  ),
+                  const Gap(10),
+                  TextFormField(
+                    controller: _stateController,
+                    decoration: const InputDecoration(labelText: 'State'),
+                    validator: (value) {
+                      if (value?.isEmpty ?? true) {
+                        return 'Please enter the state';
                       }
                       return null;
                     },
@@ -422,5 +470,3 @@ class _AddRestaurantDetailsScreenState
     }
   }
 }
-
-

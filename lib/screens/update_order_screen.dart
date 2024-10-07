@@ -1,4 +1,3 @@
-import 'package:app/constants/strings.dart';
 import 'package:app/cubit/order/order-cubit.dart';
 import 'package:app/cubit/order/order-state.dart';
 import 'package:app/models/order-list.dart';
@@ -8,7 +7,6 @@ import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../constants/image.dart';
 import '../models/order.dart';
 import '../theme/theme_colors.dart';
 import '../widgets/title_widget.dart';
@@ -247,23 +245,23 @@ class _UpdateOrderStateRef extends State<UpdateOrder> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                widget.cart.withProducts != null
-                    ? '${APIConst.productImage}${widget.cart.withProducts?.image}'
-                    : defualtNoImage,
-                height: 80,
-                width: 80,
-                errorBuilder: (context, error, stackTrace) => const SizedBox(
-                  height: 80,
-                  width: 80,
-                  child: Icon(Icons.image_not_supported_outlined),
-                ),
-                fit: BoxFit.fill,
-              ),
-            ),
-            const Gap(10),
+            // ClipRRect(
+            //   borderRadius: BorderRadius.circular(10),
+            //   child: Image.network(
+            //     widget.cart.withProducts != null
+            //         ? '${APIConst.productImage}${widget.cart.withProducts?.image}'
+            //         : defualtNoImage,
+            //     height: 80,
+            //     width: 80,
+            //     errorBuilder: (context, error, stackTrace) => const SizedBox(
+            //       height: 80,
+            //       width: 80,
+            //       child: Icon(Icons.image_not_supported_outlined),
+            //     ),
+            //     fit: BoxFit.fill,
+            //   ),
+            // ),
+            // const Gap(10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,7 +277,7 @@ class _UpdateOrderStateRef extends State<UpdateOrder> {
                   CustomeText(
                     // text: "",
                     text:
-                        "${widget.cart.withProducts?.category?.categoryName} (${widget.cart.withProducts?.category?.categoryType}) ",
+                        "${widget.cart.withProducts?.category?.categoryName} (${widget.cart.withProducts?.mainCategory?.mainCategoryName ?? ''}) ",
                     color: black,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,

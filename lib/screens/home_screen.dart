@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:app/constants/image.dart';
 import 'package:app/constants/size_config.dart';
 import 'package:app/constants/strings.dart';
 import 'package:app/cubit/banner/banner-cubit.dart';
@@ -16,6 +15,7 @@ import 'package:app/models/resturant-details.dart';
 import 'package:app/repository/auth.dart';
 import 'package:app/repository/restaurant.dart';
 import 'package:app/screens/add_update_order_screen.dart';
+import 'package:app/screens/drawer_menu.dart';
 import 'package:app/screens/login_screen.dart';
 import 'package:app/screens/order_status_screeen.dart';
 import 'package:app/screens/view_resturant_page.dart';
@@ -87,20 +87,23 @@ class _RestaurantDashboardPageState extends State<RestaurantDashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
+      drawer: const RestaurantDrawer(),
       appBar: AppBar(
         backgroundColor: white,
         elevation: 2,
-        leadingWidth: 70,
-        leading: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Gap(10),
-            Image.asset(
-              imageAppIcon,
-              width: 60,
-            ),
-          ],
-        ),
+        iconTheme: const IconThemeData(color: kPrimaryColor),
+        titleSpacing: 0,
+        // leadingWidth: 70,
+        // leading: Row(
+        //   mainAxisSize: MainAxisSize.min,
+        //   children: [
+        //     const Gap(10),
+        //     Image.asset(
+        //       imageAppIcon,
+        //       width: 60,
+        //     ),
+        //   ],
+        // ),
         centerTitle: true,
         title: BlocConsumer<UserCubit, UserState>(listener: (context, state) {
           if (state is GetUser) {
@@ -111,11 +114,6 @@ class _RestaurantDashboardPageState extends State<RestaurantDashboardPage> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                Text(
-                  'Welcome ',
-                  style: context.headlineSmall.copyWith(
-                      color: kPrimaryColor, fontWeight: FontWeight.w600),
-                ),
                 Text(
                   name,
                   style: context.headlineSmall
@@ -318,7 +316,7 @@ class _RestaurantDashboardPageState extends State<RestaurantDashboardPage> {
                                             restaurantData: restaurantDetails,
                                           ),
                                         ),
-                                      );  
+                                      );
                                     } else {
                                       Fluttertoast.showToast(
                                           msg: 'Restaurant details not fetch');

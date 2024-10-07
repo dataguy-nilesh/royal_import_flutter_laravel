@@ -34,6 +34,9 @@ class ResturantDetailsData {
   String? bImage;
   int? abnAcn;
   String? address;
+  String? sub;
+  String? state;
+  String? postcode;
   String? bYear;
   String? contractUrl;
   int? status;
@@ -52,6 +55,9 @@ class ResturantDetailsData {
       this.bImage,
       this.abnAcn,
       this.address,
+      this.sub,
+      this.state,
+      this.postcode,
       this.bYear,
       this.contractUrl,
       this.status,
@@ -70,6 +76,9 @@ class ResturantDetailsData {
     bImage = json['b_image'];
     abnAcn = json['abn_acn'];
     address = json['address'];
+    sub = json['sub'];
+    state = json['state'];
+    postcode = json['postcode'];
     bYear = json['b_year'];
     contractUrl = json['contracturl'];
     status = json['status'];
@@ -90,6 +99,9 @@ class ResturantDetailsData {
     data['b_image'] = bImage;
     data['abn_acn'] = abnAcn;
     data['address'] = address;
+    data['sub'] = sub;
+    data['state'] = state;
+    data['postcode'] = postcode;
     data['b_year'] = bYear;
     data['contracturl'] = contractUrl;
     data['status'] = status;

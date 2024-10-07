@@ -17,7 +17,7 @@ class CategoryAPI {
     Uri uri = Uri.parse(APIConst.addCategory);
 
     String? token = await SessionManager().getAPIToken();
-
+    log(req.toString());
     return http
         .post(uri,
             headers: {

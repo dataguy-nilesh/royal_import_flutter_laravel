@@ -21,7 +21,10 @@ class RestaurantAPI {
       String businessYear,
       File? image,
       String address,
-      String userId) async {
+      String userId,
+      String sub,
+      String postcode,
+      String state) async {
     Uri uri = Uri.parse(APIConst.addRestaurant);
 
     String? token = await SessionManager().getAPIToken();
@@ -40,6 +43,9 @@ class RestaurantAPI {
     request.fields['abn_acn'] = abcAcn;
     request.fields['est_monthly_req'] = estMonthly;
     request.fields['b_year'] = businessYear;
+    request.fields['sub'] = sub;
+    request.fields['postcode'] = postcode;
+    request.fields['state'] = state;
 
     if (image != null) {
       var stream = http.ByteStream(image.openRead());
@@ -100,7 +106,10 @@ class RestaurantAPI {
       String businessYear,
       File? image,
       String address,
-      String userId) async {
+      String userId,
+      String sub,
+      String postcode,
+      String state) async {
     Uri uri = Uri.parse('${APIConst.updateRestaurant}$id?_method=PUT');
 
     String? token = await SessionManager().getAPIToken();
@@ -119,6 +128,9 @@ class RestaurantAPI {
     request.fields['abn_acn'] = abcAcn;
     request.fields['est_monthly_req'] = estMonthly;
     request.fields['b_year'] = businessYear;
+    request.fields['sub'] = sub;
+    request.fields['postcode'] = postcode;
+    request.fields['state'] = state;
 
     if (image != null) {
       var stream = http.ByteStream(image.openRead());

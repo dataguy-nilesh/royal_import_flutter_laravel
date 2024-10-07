@@ -287,8 +287,6 @@ extension XGetProductFromDocRef on DocumentReference {
   }
 }
 
-
-
 class CartItem {
   late String id;
 

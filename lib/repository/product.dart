@@ -8,11 +8,10 @@ import 'package:http/http.dart' as http;
 import 'package:app/constants/strings.dart';
 import 'package:app/models/add_product.dart';
 import 'package:app/utils/session_manager.dart';
-import 'package:path/path.dart';
 
 class ProductAPI {
-  Future<AddProductModel> add(
-      String catId, String brandId, File? image, String desc) async {
+  Future<AddProductModel> add(String catId, String brandId, File? image,
+      String desc, String mainCatId) async {
     Uri uri = Uri.parse(APIConst.addProduct);
 
     String? token = await SessionManager().getAPIToken();
@@ -27,19 +26,19 @@ class ProductAPI {
 
     request.fields['category_id'] = catId;
     request.fields['brandIDs'] = brandId;
+    request.fields['main_category_id'] = mainCatId;
+    // if (image != null) {
+    //   var stream = http.ByteStream(image.openRead());
+    //   var length = await image.length();
+    //   var multipartFile = http.MultipartFile(
+    //     'image',
+    //     stream,
+    //     length,
+    //     filename: basename(image.path),
+    //   );
 
-    if (image != null) {
-      var stream = http.ByteStream(image.openRead());
-      var length = await image.length();
-      var multipartFile = http.MultipartFile(
-        'image',
-        stream,
-        length,
-        filename: basename(image.path),
-      );
-
-      request.files.add(multipartFile);
-    }
+    //   request.files.add(multipartFile);
+    // }
 
     request.fields['desc'] = desc;
 
@@ -64,8 +63,8 @@ class ProductAPI {
     });
   }
 
-  Future<UpdateProductModel> update(
-      String id, String catId, String brandId, File? image, String desc) async {
+  Future<UpdateProductModel> update(String id, String catId, String brandId,
+      File? image, String desc, String mainCatId) async {
     Uri uri = Uri.parse('${APIConst.updateProduct}$id?_method=PUT');
 
     String? token = await SessionManager().getAPIToken();
@@ -80,19 +79,19 @@ class ProductAPI {
 
     request.fields['category_id'] = catId;
     request.fields['brandIDs'] = brandId;
+    request.fields['main_category_id'] = mainCatId;
+    // if (image != null) {
+    //   var stream = http.ByteStream(image.openRead());
+    //   var length = await image.length();
+    //   var multipartFile = http.MultipartFile(
+    //     'image',
+    //     stream,
+    //     length,
+    //     filename: basename(image.path),
+    //   );
 
-    if (image != null) {
-      var stream = http.ByteStream(image.openRead());
-      var length = await image.length();
-      var multipartFile = http.MultipartFile(
-        'image',
-        stream,
-        length,
-        filename: basename(image.path),
-      );
-
-      request.files.add(multipartFile);
-    }
+    //   request.files.add(multipartFile);
+    // }
 
     request.fields['desc'] = desc;
 

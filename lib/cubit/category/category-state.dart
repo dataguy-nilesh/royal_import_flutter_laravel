@@ -57,6 +57,8 @@ class DeleteCategoryLoaded extends CategoryState {
 
 class DeleteCategoryError extends CategoryState {}
 
+class ToggleSubCategoryExpansion extends CategoryState {}
+
 // class AddQuestionLoading extends CategoryState {}
 
 // class AddQuestionLoaded extends CategoryState {

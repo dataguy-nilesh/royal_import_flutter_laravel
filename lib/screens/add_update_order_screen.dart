@@ -1,15 +1,14 @@
 import 'dart:developer';
 
-import 'package:app/constants/strings.dart';
 import 'package:app/cubit/cart/cart-cubit.dart';
 import 'package:app/cubit/cart/cart-state.dart';
 import 'package:app/cubit/order/order-cubit.dart';
 import 'package:app/cubit/order/order-state.dart';
 import 'package:app/models/add-remove-qty.dart';
-import 'package:app/models/order-list.dart';
 import 'package:app/models/product.dart';
 import 'package:app/models/regular_order_list.dart';
 import 'package:app/repository/order.dart';
+import 'package:app/screens/view_products_screen.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +19,6 @@ import '../constants/image.dart';
 import '../models/order.dart';
 import '../theme/theme_colors.dart';
 import '../widgets/title_widget.dart';
-import 'home_screen.dart';
 
 class AddUpdateOrderScreen extends StatefulWidget {
   final Order? order;
@@ -93,7 +91,8 @@ class _AddUpdateOrderScreenState extends State<AddUpdateOrderScreen> {
                   return ProductWRef(
                     cartList[index],
                     onChange: (p0) {
-                      cartList[index].qty = p0.qty;
+                      cartList[index].qty = p0.qty.toString();
+                      print(cartList[index].qty);
                       setState(() {});
                     },
                     onRemove: (p0) {},
@@ -325,7 +324,7 @@ class _AddUpdateOrderScreenState extends State<AddUpdateOrderScreen> {
               OutlinedButton(
                 onPressed: () => Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(
-                    builder: (context) => const RestaurantDashboardPage(),
+                    builder: (context) => const ProductsListScreen(),
                   ),
                   (route) => false,
                 ),
@@ -527,23 +526,23 @@ class _ProductWStateRef extends State<ProductWRef> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                widget.cart.withProducts != null
-                    ? '${APIConst.productImage}${widget.cart.withProducts?.image}'
-                    : defualtNoImage,
-                height: 80,
-                width: 80,
-                errorBuilder: (context, error, stackTrace) => const SizedBox(
-                  height: 80,
-                  width: 80,
-                  child: Icon(Icons.image_not_supported_outlined),
-                ),
-                fit: BoxFit.fill,
-              ),
-            ),
-            const Gap(10),
+            // ClipRRect(
+            //   borderRadius: BorderRadius.circular(10),
+            //   child: Image.network(
+            //     widget.cart.withProducts != null
+            //         ? '${APIConst.productImage}${widget.cart.withProducts?.image}'
+            //         : defualtNoImage,
+            //     height: 80,
+            //     width: 80,
+            //     errorBuilder: (context, error, stackTrace) => const SizedBox(
+            //       height: 80,
+            //       width: 80,
+            //       child: Icon(Icons.image_not_supported_outlined),
+            //     ),
+            //     fit: BoxFit.fill,
+            //   ),
+            // ),
+            // const Gap(10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,7 +558,7 @@ class _ProductWStateRef extends State<ProductWRef> {
                   CustomeText(
                     // text: "",
                     text:
-                        "${widget.cart.withProducts?.category?.categoryName} (${widget.cart.withProducts?.category?.categoryType}) ",
+                        "${widget.cart.withProducts?.category?.categoryName} (${widget.cart.withProducts?.withCategory?.mainCategory?.mainCategoryName ?? ''}) ",
                     color: black,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -613,6 +612,18 @@ class _ProductWStateRef extends State<ProductWRef> {
                               setState(() {});
                             }
                           }
+
+                          // if (count == 0) {
+                          // } else {
+                          //   int qty = --count;
+                          //   widget.onChange(RegularOrderData(
+                          //     id: widget.cart.id,
+                          //     qty: count,
+                          //     // Include any other required fields
+                          //   ));
+                          //   count = qty;
+                          //   setState(() {});
+                          // }
                         },
                         child: Container(
                           alignment: Alignment.center,
@@ -655,6 +666,16 @@ class _ProductWStateRef extends State<ProductWRef> {
                             count = addRemoveQtyModel.data!.qty!;
                             setState(() {});
                           }
+
+                          // int qty = ++count;
+
+                          // widget.onChange(RegularOrderData(
+                          //   id: widget.cart.id,
+                          //   qty: count,
+                          //   // Include any other required fields
+                          // ));
+                          // count = qty;
+                          // setState(() {});
                         },
                         child: Container(
                           alignment: Alignment.center,
@@ -691,4 +712,3 @@ class _ProductWStateRef extends State<ProductWRef> {
     );
   }
 }
-

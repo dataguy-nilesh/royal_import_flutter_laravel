@@ -12,7 +12,6 @@ import 'package:app/models/user-restaurant.dart';
 import 'package:app/screens/add_partner_details_screen.dart';
 import 'package:app/screens/add_resturant_details_screen.dart';
 import 'package:app/screens/admin/add_manager_screen.dart';
-import 'package:app/theme/app_theme.dart';
 import 'package:app/theme/theme_colors.dart';
 import 'package:app/utils/extensions.dart';
 import 'package:app/widgets/generic_action_card.dart';
@@ -139,33 +138,33 @@ class _RestaurantViewPageState extends State<RestaurantViewPage>
                 )
               : Column(
                   children: [
-                    const Gap(10),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
-                          // profile,
-                          widget.restaurantData != null
-                              ? '${APIConst.restaurantImage}${widget.restaurantData?.bImage?.replaceAll('"', "").toString()}'
-                              : '${APIConst.restaurantImage}${userDetails?.withRestaurant?.first.bImage?.replaceAll('"', "")}',
-                          height: 150,
-                          width: 300,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const SizedBox(
-                            height: 80,
-                            width: 80,
-                            child: Icon(Icons.image_not_supported_outlined),
-                          ),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                    const Gap(10),
-                    Text(
-                      restaurantData?.businessName ?? '',
-                      style: context.titleLarge,
-                    ),
+                    // const Gap(10),
+                    // Padding(
+                    //   padding: const EdgeInsets.symmetric(horizontal: 30),
+                    //   child: ClipRRect(
+                    //     borderRadius: BorderRadius.circular(10),
+                    //     child: Image.network(
+                    //       // profile,
+                    //       widget.restaurantData != null
+                    //           ? '${APIConst.restaurantImage}${widget.restaurantData?.bImage?.replaceAll('"', "").toString()}'
+                    //           : '${APIConst.restaurantImage}${userDetails?.withRestaurant?.first.bImage?.replaceAll('"', "")}',
+                    //       height: 150,
+                    //       width: 300,
+                    //       errorBuilder: (context, error, stackTrace) =>
+                    //           const SizedBox(
+                    //         height: 80,
+                    //         width: 80,
+                    //         child: Icon(Icons.image_not_supported_outlined),
+                    //       ),
+                    //       fit: BoxFit.cover,
+                    //     ),
+                    //   ),
+                    // ),
+                    // const Gap(10),
+                    // Text(
+                    //   restaurantData?.businessName ?? '',
+                    //   style: context.titleLarge,
+                    // ),
                     const Gap(15),
                     TabBar(
                       isScrollable: true,
@@ -398,7 +397,7 @@ class _PartnersListTabState extends State<PartnersListTab> {
                     child: ListTile(
                       leading: Image.network(
                         '${APIConst.idProof}${partner.idProof}',
-                        width: 90,
+                        // width: 90,
                         errorBuilder: (context, error, stackTrace) =>
                             const SizedBox(
                           height: 80,

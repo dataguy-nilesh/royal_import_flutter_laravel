@@ -21,7 +21,10 @@ class RestaurantCubit extends Cubit<RestaurantState> {
       String businessYear,
       File? image,
       String address,
-      String userId) async {
+      String userId,
+      String sub,
+      String postcode,
+      String state) async {
     try {
       emit(AddRestaurantLoading());
       AddRestaurantModel addRestaurantModel = await restaurantAPI.add(
@@ -33,7 +36,10 @@ class RestaurantCubit extends Cubit<RestaurantState> {
           businessYear,
           image,
           address,
-          userId);
+          userId,
+          sub,
+          postcode,
+          state);
       emit(AddRestaurantLoaded(addRestaurantModel: addRestaurantModel));
     } catch (e) {
       emit(AddRestaurantError());
@@ -82,7 +88,10 @@ class RestaurantCubit extends Cubit<RestaurantState> {
       String businessYear,
       File? image,
       String address,
-      String userId) async {
+      String userId,
+      String sub,
+      String postcode,
+      String state) async {
     try {
       emit(UpdateRestaurantLoading());
       RestaurantUpdateModel restaurantUpdateModel = await restaurantAPI.update(
@@ -95,7 +104,10 @@ class RestaurantCubit extends Cubit<RestaurantState> {
           businessYear,
           image,
           address,
-          userId);
+          userId,
+          sub,
+          postcode,
+          state);
       emit(
           UpdateRestaurantLoaded(restaurantUpdateModel: restaurantUpdateModel));
     } catch (e) {

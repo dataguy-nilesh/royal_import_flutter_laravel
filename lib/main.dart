@@ -4,6 +4,7 @@ import 'package:app/cubit/brand/brand-cubit.dart';
 import 'package:app/cubit/cart/cart-cubit.dart';
 import 'package:app/cubit/category/categry-cubit.dart';
 import 'package:app/cubit/contract/contract-cubit.dart';
+import 'package:app/cubit/main_category.dart/categry-cubit.dart';
 import 'package:app/cubit/order/order-cubit.dart';
 import 'package:app/cubit/partner/partner-cubit.dart';
 import 'package:app/cubit/restaurant/restaurant-cubit.dart';
@@ -13,6 +14,7 @@ import 'package:app/repository/banner.dart';
 import 'package:app/repository/cart.dart';
 import 'package:app/repository/category.dart';
 import 'package:app/repository/contract.dart';
+import 'package:app/repository/main_category.dart';
 import 'package:app/repository/partner.dart';
 import 'package:app/repository/product.dart';
 import 'package:app/repository/restaurant.dart';
@@ -58,7 +60,9 @@ class MyApp extends StatelessWidget {
             create: (_) => ContractCubit(ContractAPI())),
         BlocProvider<PartnerCubit>(create: (_) => PartnerCubit(PartnerAPI())),
         BlocProvider<OrderCubit>(create: (_) => OrderCubit(OrderAPI())),
-        BlocProvider<CartCubit>(create: (_) => CartCubit(CartAPI()))
+        BlocProvider<CartCubit>(create: (_) => CartCubit(CartAPI())),
+        BlocProvider<MainCategoryCubit>(
+            create: (_) => MainCategoryCubit(MainCategoryAPI()))
       ],
       child: MaterialApp(
         title: 'Royal Imports',

@@ -5,7 +5,7 @@ import 'package:app/repository/auth.dart';
 import 'package:app/repository/user.dart';
 import 'package:app/screens/admin/confirm_orders.dart';
 import 'package:app/screens/admin/manage_managers.dart';
-import 'package:app/screens/admin/view_sliders_screen.dart';
+import 'package:app/screens/admin/manage_product.dart';
 import 'package:app/screens/manage_imports.dart';
 import 'package:app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +21,6 @@ import '../login_screen.dart';
 import 'contract_screen.dart';
 import 'manage_order_Screen.dart';
 import 'manage_resturants_screen.dart';
-import 'manage_sub_category.dart';
 
 class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
@@ -145,10 +144,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
                       OptionCard(
                         icons: Icons.shopping_cart,
                         title: "Products",
+                        // onTap: () => Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //     builder: (context) => const ManageSubCategory(),
+                        //   ),
+                        // ),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ManageSubCategory(),
+                            builder: (context) => const ManageProductScreen(),
                           ),
                         ),
                       ),
@@ -204,16 +209,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         icons: Icons.person_2,
                         title: "Importers",
                       ),
-                      OptionCard(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ViewSliderPage(),
-                          ),
-                        ),
-                        icons: Icons.image,
-                        title: "Banners",
-                      ),
+                      // OptionCard(
+                      //   onTap: () => Navigator.push(
+                      //     context,
+                      //     MaterialPageRoute(
+                      //       builder: (context) => const ViewSliderPage(),
+                      //     ),
+                      //   ),
+                      //   icons: Icons.image,
+                      //   title: "Banners",
+                      // ),
 
                       OptionCard(
                         onTap: () => Navigator.push(

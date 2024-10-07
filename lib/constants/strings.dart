@@ -1,6 +1,6 @@
 class APIConst {
-  // static String baseUrl = 'http://192.168.1.206:8000';
-  static String baseUrl = 'https://researchinsightify.com';
+  static String baseUrl = 'http://192.168.1.206:8000';
+  // static String baseUrl = 'https://researchinsightify.com';
   static String registration = '$baseUrl/api/register';
   static String login = '$baseUrl/api/login';
   static String getUser = '$baseUrl/api/_users/';
@@ -51,6 +51,10 @@ class APIConst {
   static String sendEmail = '$baseUrl/api/password/email';
   static String verifyOtp = '$baseUrl/api/password/code/check';
   static String resetOTP = '$baseUrl/api/password/reset';
+  static String addMainCategory = '$baseUrl/api/_maincategory';
+  static String mainCategoryList = '$baseUrl/api/_maincategory';
+  static String updateMainCategory = '$baseUrl/api/_maincategory/';
+  static String deleteMainCategory = '$baseUrl/api/_maincategory/';
 
   static String bannerImage = '$baseUrl/images/banners/';
   static String restaurantImage = '$baseUrl/images/restaurants/';

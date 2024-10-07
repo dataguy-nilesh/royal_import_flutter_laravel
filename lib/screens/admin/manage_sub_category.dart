@@ -1,19 +1,19 @@
 import 'dart:io';
-import 'package:app/constants/strings.dart';
 import 'package:app/cubit/brand/brand-cubit.dart';
 import 'package:app/cubit/brand/brand-state.dart';
 import 'package:app/cubit/category/category-state.dart';
+import 'package:app/cubit/main_category.dart/category-state.dart';
+import 'package:app/cubit/main_category.dart/categry-cubit.dart';
 import 'package:app/models/category-list.dart';
+import 'package:app/models/main_category_list.dart';
 import 'package:app/screens/admin/add_category_type.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app/constants/image.dart';
 import 'package:app/cubit/category/categry-cubit.dart';
 import 'package:app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:gap/gap.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../constants/size_config.dart';
 import '../../models/product.dart';
@@ -29,7 +29,7 @@ class ManageSubCategory extends StatefulWidget {
 
 class _ManageSubCategoryState extends State<ManageSubCategory>
     with SingleTickerProviderStateMixin {
-  List<String> categories = ['Grocery', 'Dairy', 'Frozen'];
+  List<MainCategoryData> categories = [];
 
   final pageController = PageController();
   late TabController _tabController;
@@ -37,10 +37,15 @@ class _ManageSubCategoryState extends State<ManageSubCategory>
 
   @override
   void initState() {
+    context.read<MainCategoryCubit>().list();
     super.initState();
-    _tabController = TabController(length: categories.length, vsync: this);
+  }
+
+  getCategories(List<MainCategoryData> data) async {
+    _tabController = TabController(length: data.length, vsync: this);
+
     _tabController.addListener(() {
-      print("=====> ${_tabController.index}");
+      print("=====> ${_tabController.length}");
 
       context.read<CategoryCubit>().selectTabIndex(_tabController.index);
     });
@@ -56,138 +61,215 @@ class _ManageSubCategoryState extends State<ManageSubCategory>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Manage Products"),
+        title: const Text(
+          "Manage Products",
+        ),
         actions: [
           InkWell(
-              onTap: () => Navigator.push(
+              // onTap: () => Navigator.push(
+              //     context,
+              //     MaterialPageRoute(
+              //         builder: (_) => const CategoryTypeScreen())),
+
+              onTap: () async {
+                Navigator.push(
                   context,
-                  MaterialPageRoute(
-                      builder: (_) => const CategoryTypeScreen())),
+                  MaterialPageRoute(builder: (_) => const CategoryTypeScreen()),
+                );
+              },
               child: const Icon(Icons.add)),
           SizedBox(
             width: MediaQuery.of(context).size.width * .04,
           )
         ],
       ),
-      body: Column(
-        children: [
-          const Gap(10),
-          BlocConsumer<CategoryCubit, CategoryState>(
-              listener: (context, state) {
-            if (state is SelectTabIndex) {
-              selectedIndex = state.index;
+      body: BlocConsumer<MainCategoryCubit, MainCategoryState>(
+        listener: (context, state) {
+          if (state is MainCategoryLoaded) {
+            if (state.mainCategoryListModel.success == true) {
+              categories = state.mainCategoryListModel.data!;
+              getCategories(categories);
             }
-          }, builder: (context, state) {
-            return TabBar(
-              isScrollable: true,
-              controller: _tabController,
-              onTap: (index) {
-                context.read<CategoryCubit>().selectTabIndex(index);
-              },
+          }
+        },
+        builder: (context, state) {
+          return Column(
+            children: [
+              const Gap(10),
+              categories.isEmpty
+                  ? const SizedBox()
+                  : BlocConsumer<CategoryCubit, CategoryState>(
+                      listener: (context, state) {
+                      if (state is SelectTabIndex) {
+                        selectedIndex = state.index;
+                      }
+                    }, builder: (context, state) {
+                      return TabBar(
+                        isScrollable: true,
+                        controller: _tabController,
+                        onTap: (index) {
+                          context.read<CategoryCubit>().selectTabIndex(index);
+                        },
 
-              indicator: null, // Hide the indicator
-              tabs: categories.map((category) {
-                int index = categories.indexOf(category);
-                return Tab(
-                  child: Container(
-                    height: 35,
-                    padding: const EdgeInsets.symmetric(horizontal: 30),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selectedIndex == index ? kPrimaryColor : grey,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      category,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: selectedIndex == index
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-              labelPadding: EdgeInsets.zero,
-              indicatorColor: Colors.transparent,
+                        indicator: null, // Hide the indicator
+                        tabs: categories.map((category) {
+                          int index = categories.indexOf(category);
+                          return Tab(
+                            child: Container(
+                              height: 35,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 30),
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: selectedIndex == index
+                                    ? kPrimaryColor
+                                    : grey,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                category.mainCategoryName!,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  color: selectedIndex == index
+                                      ? Colors.white
+                                      : Colors.black,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        labelPadding: EdgeInsets.zero,
+                        indicatorColor: Colors.transparent,
 
-              padding: EdgeInsets.zero,
-            );
-          }),
-          Expanded(
-              child: TabBarView(
-                  controller: _tabController,
-                  children: categories
-                      .map((e) => SingleCategoryWidget(
-                            mainCatName: e,
-                            key: UniqueKey(),
-                          ))
-                      .toList())),
-          // SingleChildScrollView(
-          //   scrollDirection: Axis.horizontal,
-          //   child: Row(
-          //     children: categories
-          //         .map(
-          //           (e) => InkWell(
-          //             onTap: () => setState(() {
-          //               // selectedIndex = tablist.indexOf(e);
-          //               pageController.animateToPage(
-          //                 categories.indexOf(e),
-          //                 duration: const Duration(milliseconds: 600),
-          //                 curve: Curves.easeIn,
-          //               );
-          //             }),
-          //             child: Container(
-          //               height: 35,
-          //               padding: const EdgeInsets.symmetric(horizontal: 30),
-          //               margin: const EdgeInsets.symmetric(horizontal: 4),
-          //               alignment: Alignment.center,
-          //               decoration: BoxDecoration(
-          //                   color: selectedIndex == categories.indexOf(e)
-          //                       ? kPrimaryColor
-          //                       : grey,
-          //                   borderRadius: BorderRadius.circular(10)),
-          //               child: Text(
-          //                 e,
-          //                 style: TextStyle(
-          //                   fontSize: 18,
-          //                   fontWeight: FontWeight.w500,
-          //                   color: selectedIndex == categories.indexOf(e)
-          //                       ? white
-          //                       : black,
-          //                 ),
-          //               ),
-          //             ),
-          //           ),
-          //         )
-          //         .toList(),
-          //   ),
-          // ),
-          // const Gap(15),
-          // Expanded(
-          //   child: PageView.builder(
-          //     controller: pageController,
-          //     onPageChanged: (index) => setState(() {
-          //       selectedIndex = index;
-          //     }),
-          //     itemBuilder: (context, index) {
-          //       return SingleCategoryWidget(
-          //         mainCatName: categories[index],
-          //         key: UniqueKey(),
-          //       );
-          //     },
-          //     itemCount: categories.length,
-          //   ),
-          // ),
-          const Gap(10),
-        ],
+                        padding: EdgeInsets.zero,
+                      );
+                    }),
+              categories.isEmpty
+                  ? const SizedBox()
+                  : Expanded(
+                      child: TabBarView(
+                          physics: const NeverScrollableScrollPhysics(),
+                          controller: _tabController,
+                          children: categories
+                              .map((e) => SingleCategoryWidget(
+                                    key: UniqueKey(),
+                                    mainCatName: e.id.toString(),
+                                  ))
+                              .toList())),
+              const Gap(10),
+            ],
+          );
+        },
       ),
     );
   }
 }
+
+// class SingleCategoryWidget extends StatefulWidget {
+//   const SingleCategoryWidget({super.key, required this.mainCatName});
+
+//   final String mainCatName;
+
+//   @override
+//   State<SingleCategoryWidget> createState() => _SingleCategoryWidgetState();
+// }
+
+// class _SingleCategoryWidgetState extends State<SingleCategoryWidget> {
+//   @override
+//   void initState() {
+//     context.read<CategoryCubit>().list(widget.mainCatName);
+//     super.initState();
+//   }
+
+//   List<CategoryData> list = [];
+//   final Map<String, bool> expandedSubcategories = {};
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       children: [
+//         Expanded(
+//           child: BlocConsumer<CategoryCubit, CategoryState>(
+//               listener: (context, state) {
+//             // if (state is AddCategoryLoaded) {
+//             //   Navigator.pop(context);
+//             //   if (state.questionCategoryModel.success!) {
+//             //     Fluttertoast.showToast(
+//             //         msg: state.questionCategoryModel.message.toString());
+//             //   }
+//             // } else if (state is AddCategoryError) {
+//             //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+//             //       content: Text('Something went wrong!. Please try again!')));
+//             // }
+//             if (state is CategoryLoaded) {
+//               if (state.categoryListModel.success!) {
+//                 list = state.categoryListModel.data!;
+//               } else {
+//                 Fluttertoast.showToast(msg: 'No Data');
+//               }
+//             } else if (state is CategoryError) {
+//               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+//                   content: Text('Something went wrong!. Please try again!')));
+//             } else if (state is UpdateCategoryListLoading) {
+//             } else if (state is UpdateCategoryListLoaded) {
+//               if (state.categoryListModel.success!) {
+//                 list = state.categoryListModel.data!;
+//               }
+//             } else if (state is UpdateCategoryListError) {
+//               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+//                   content: Text('Something went wrong!. Please try again!')));
+//             } else if (state is DeleteCategoryLoading) {
+//             } else if (state is DeleteCategoryLoaded) {
+//               if (state.deleteModel.success!) {
+//                 context.read<CategoryCubit>().updatedList(widget.mainCatName);
+//               }
+//             } else if (state is DeleteCategoryError) {
+//               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+//                   content: Text('Something went wrong!. Please try again!')));
+//             }
+//           }, builder: (context, state) {
+//             if (state is CategoryLoading) {
+//               return const LoadingWidget();
+//             }
+//             return ListView.builder(
+//               itemCount: list.length,
+//               itemBuilder: (context, index) => SingleSubCategoryWidget(
+//                 list[index],
+//                 key: UniqueKey(),
+//                 isExpanded:
+//                     expandedSubcategories[list[index].id.toString()] ?? false,
+//                 onExpandToggle: () {
+//                   setState(() {
+//                     expandedSubcategories[list[index].id.toString()] =
+//                         !(expandedSubcategories[list[index].id.toString()] ??
+//                             false);
+//                   });
+//                 },
+//               ),
+//             );
+//           }),
+//         ),
+//         const Gap(10),
+//         Padding(
+//           padding: const EdgeInsets.all(8.0),
+//           child: OutlinedButton(
+//             onPressed: () {
+//               showDialog(
+//                 context: context,
+//                 builder: (context) => AddSubCategoryDialog(
+//                   subCategory: SubCategory(mainCategory: widget.mainCatName),
+//                 ),
+//               );
+//             },
+//             child: const Text("Add Subcategory"),
+//           ),
+//         )
+//       ],
+//     );
+//   }
+// }
 
 class SingleCategoryWidget extends StatefulWidget {
   const SingleCategoryWidget({super.key, required this.mainCatName});
@@ -199,121 +281,103 @@ class SingleCategoryWidget extends StatefulWidget {
 }
 
 class _SingleCategoryWidgetState extends State<SingleCategoryWidget> {
-  @override
-  void initState() {
-    context.read<CategoryCubit>().list(widget.mainCatName);
-    super.initState();
-  }
-
   List<CategoryData> list = [];
+  bool _isDataLoaded = false; // Flag to track if data is already loaded
   final Map<String, bool> expandedSubcategories = {};
 
   @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<CategoryCubit, CategoryState>(
-        listener: (context, state) {
-      // if (state is AddCategoryLoaded) {
-      //   Navigator.pop(context);
-      //   if (state.questionCategoryModel.success!) {
-      //     Fluttertoast.showToast(
-      //         msg: state.questionCategoryModel.message.toString());
-      //   }
-      // } else if (state is AddCategoryError) {
-      //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      //       content: Text('Something went wrong!. Please try again!')));
-      // }
-      if (state is CategoryLoaded) {
-        if (state.categoryListModel.success!) {
-          list = state.categoryListModel.data!;
-        } else {
-          Fluttertoast.showToast(msg: 'No Data');
-        }
-      } else if (state is CategoryError) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Something went wrong!. Please try again!')));
-      } else if (state is UpdateCategoryListLoading) {
-      } else if (state is UpdateCategoryListLoaded) {
-        if (state.categoryListModel.success!) {
-          list = state.categoryListModel.data!;
-        }
-      } else if (state is UpdateCategoryListError) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Something went wrong!. Please try again!')));
-      } else if (state is DeleteCategoryLoading) {
-      } else if (state is DeleteCategoryLoaded) {
-        if (state.deleteModel.success!) {
-          context.read<CategoryCubit>().updatedList(widget.mainCatName);
-        }
-      } else if (state is DeleteCategoryError) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Something went wrong!. Please try again!')));
-      }
-    }, builder: (context, state) {
-      if (state is CategoryLoading) {
-        return const LoadingWidget();
-      }
-      return Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              itemCount: list.length,
-              itemBuilder: (context, index) => SingleSubCategoryWidget(
-                list[index],
-                key: UniqueKey(),
-                isExpanded:
-                    expandedSubcategories[list[index].id.toString()] ?? false,
-                onExpandToggle: () {
-                  setState(() {
-                    expandedSubcategories[list[index].id.toString()] =
-                        !(expandedSubcategories[list[index].id.toString()] ??
-                            false);
-                  });
-                },
-              ),
-            ),
-          ),
-          // Expanded(
-          //   child: StreamBuilder(
-          //     stream: FirebaseFirestore.instance
-          //         .collection('sub_categories')
-          //         .where("main_category", isEqualTo: widget.mainCatName)
-          //         .snapshots(),
-          //     builder: (context, snapshot) {
-          //       if (snapshot.hasData) {
-          //         final list = snapshot.data!.docs
-          //             .map((e) => SubCategory.fromDocument(e))
-          //             .toList();
+  void initState() {
+    super.initState();
+    _fetchCategories(); // Fetch the categories once at initialization
+  }
 
-          //         return ListView.builder(
-          //           itemCount: list.length,
-          //           itemBuilder: (context, index) => SingleSubCategoryWidget(
-          //             list[index],
-          //             key: UniqueKey(),
-          //           ),
-          //         );
-          //       }
-          //       return Container();
-          //     },
-          //   ),
-          // ),
-          const Gap(10),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: OutlinedButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => AddSubCategoryDialog(
-                    subCategory: SubCategory(mainCategory: widget.mainCatName),
+  // Method to fetch categories based on the main category
+  void _fetchCategories() {
+    if (!_isDataLoaded) {
+      context.read<CategoryCubit>().list(widget.mainCatName);
+    }
+  }
+
+  // Method to refresh the category list after adding a subcategory
+  void _refreshCategories() {
+    setState(() {
+      _isDataLoaded = false; // Mark data as not loaded to re-fetch
+      _fetchCategories(); // Fetch the updated list
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: BlocConsumer<CategoryCubit, CategoryState>(
+            listener: (context, state) {
+              if (state is CategoryLoaded) {
+                if (state.categoryListModel.success!) {
+                  list = state.categoryListModel.data!;
+                  _isDataLoaded = true; // Data has been successfully loaded
+                } else {
+                  Fluttertoast.showToast(msg: 'No Data');
+                }
+              } else if (state is CategoryError) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Something went wrong!. Please try again!'),
                   ),
                 );
-              },
-              child: const Text("Add Subcategory"),
-            ),
-          )
-        ],
-      );
-    });
+              } else if (state is DeleteCategoryLoaded) {
+                if (state.deleteModel.success!) {
+                  _refreshCategories(); // Refresh list after deletion
+                }
+              }
+            },
+            builder: (context, state) {
+              if (state is CategoryLoading && !_isDataLoaded) {
+                return const LoadingWidget();
+              }
+              return ListView.builder(
+                itemCount: list.length,
+                itemBuilder: (context, index) => SingleSubCategoryWidget(
+                  list[index],
+                  key: UniqueKey(),
+                  isExpanded:
+                      expandedSubcategories[list[index].id.toString()] ?? false,
+                  onExpandToggle: () {
+                    setState(() {
+                      expandedSubcategories[list[index].id.toString()] =
+                          !(expandedSubcategories[list[index].id.toString()] ??
+                              false);
+                    });
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+        const Gap(10),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: OutlinedButton(
+            onPressed: () async {
+              // Open the dialog and wait for the result
+              var result = await showDialog<bool>(
+                context: context,
+                builder: (context) => AddSubCategoryDialog(
+                  subCategory: SubCategory(mainCategory: widget.mainCatName),
+                ),
+              );
+
+              // If a subcategory is added, refresh the list
+              if (result == true) {
+                // _refreshCategories();
+              }
+            },
+            child: const Text("Add Subcategory"),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -385,7 +449,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                         builder: (context) => AddSubCategoryDialog(
                           subCategory: SubCategory(
                               mainCategory:
-                                  widget.subCategory.categoryType ?? '',
+                                  widget.subCategory.mainCategoryId ?? '',
                               name: widget.subCategory.categoryName ?? '',
                               id: widget.subCategory.id.toString()),
                         ),
@@ -434,7 +498,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                   Navigator.pop(context);
                   if (state.addBrandModel.success!) {
                     context.read<CategoryCubit>().updatedList(
-                        widget.subCategory.categoryType.toString());
+                        widget.subCategory.mainCategoryId.toString());
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content: Text(state.addBrandModel.message.toString())));
@@ -454,7 +518,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                   Navigator.pop(context);
                   if (state.updateBrandModel.success!) {
                     context.read<CategoryCubit>().updatedList(
-                        widget.subCategory.categoryType.toString());
+                        widget.subCategory.mainCategoryId.toString());
                   }
                 } else if (state is UpdateBrandError) {
                   Navigator.pop(context);
@@ -472,7 +536,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                   Navigator.pop(context);
                   if (state.deleteBrandModel.success!) {
                     context.read<CategoryCubit>().updatedList(
-                        widget.subCategory.categoryType.toString());
+                        widget.subCategory.mainCategoryId.toString());
                   }
                 } else if (state is DeleteBrandError) {
                   Navigator.pop(context);
@@ -489,7 +553,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                   Navigator.pop(context);
                   if (state.addProductModel.success == true) {
                     context.read<CategoryCubit>().updatedList(
-                        widget.subCategory.categoryType.toString());
+                        widget.subCategory.mainCategoryId.toString());
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content:
@@ -506,7 +570,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                   Navigator.pop(context);
                   if (state.productDeleteModel.success == true) {
                     context.read<CategoryCubit>().updatedList(
-                        widget.subCategory.categoryType.toString());
+                        widget.subCategory.mainCategoryId.toString());
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content:
@@ -527,7 +591,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                   Navigator.pop(context);
                   if (state.updateProductModel.success == true) {
                     context.read<CategoryCubit>().updatedList(
-                        widget.subCategory.categoryType.toString());
+                        widget.subCategory.mainCategoryId.toString());
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content:
@@ -545,7 +609,10 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                   showDialog(
                     context: context,
                     builder: (context) => AddBrandDialog(
-                        brand: WithBrands(categoryId: widget.subCategory.id)),
+                        brand: WithBrands(
+                          categoryId: widget.subCategory.id,
+                        ),
+                        mainCategory: widget.subCategory.mainCategory!),
                   );
                 },
                 child: const Text("Add Brand"),
@@ -705,6 +772,7 @@ class _BrandListWidgetState extends State<BrandListWidget> {
                       onProductAdded: () {
                         expandedSubcategories[e.id.toString()] = true;
                       },
+                      mainCategory: widget.subcategory.mainCategory!,
                     ))
                 .toList(),
           )
@@ -756,7 +824,11 @@ class _AddSubCategoryDialogState extends State<AddSubCategoryDialog> {
                 children: [
                   Expanded(
                       child: OutlinedButton(
-                          onPressed: Navigator.of(context).pop,
+                          onPressed: () {
+                            FocusScope.of(context)
+                                .unfocus(); // Ensure keyboard is hidden
+                            Navigator.of(context).pop(); // Close the dialog
+                          },
                           child: const Text("Cancel"))),
                   const Gap(10),
                   Expanded(
@@ -827,21 +899,24 @@ class _AddSubCategoryDialogState extends State<AddSubCategoryDialog> {
   Future<void> _addSubCategory(SubCategory subcat) async {
     FocusScope.of(context).unfocus();
     if (widget.subCategory.name != null) {
-      context.read<CategoryCubit>().update(subcat.id,
-          {'category_name': subcat.name, 'category_type': subcat.mainCategory});
+      context.read<CategoryCubit>().update(subcat.id, {
+        'category_name': subcat.name,
+        'main_category_id': subcat.mainCategory
+      });
     } else {
-      context.read<CategoryCubit>().add(
-          {'category_name': subcat.name, 'category_type': subcat.mainCategory});
+      context.read<CategoryCubit>().add({
+        'category_name': subcat.name,
+        'main_category_id': subcat.mainCategory
+      });
     }
   }
 }
 
 class AddBrandDialog extends StatefulWidget {
   final WithBrands brand;
-  const AddBrandDialog({
-    super.key,
-    required this.brand,
-  });
+  final MainCategory mainCategory;
+  const AddBrandDialog(
+      {super.key, required this.brand, required this.mainCategory});
 
   @override
   State<AddBrandDialog> createState() => _AddBrandDialogState();
@@ -890,10 +965,13 @@ class _AddBrandDialogState extends State<AddBrandDialog> {
                         if (_controller.text.trim().isNotEmpty) {
                           if (widget.brand.brand != null) {
                             Navigator.pop(context);
-                            context.read<BrandCubit>().update(
-                                widget.brand.id.toString(), {
+                            context
+                                .read<BrandCubit>()
+                                .update(widget.brand.id.toString(), {
                               'brand': _controller.text,
-                              'category_id': widget.brand.categoryId.toString()
+                              'category_id': widget.brand.categoryId.toString(),
+                              'main_category_id':
+                                  widget.mainCategory.id.toString()
                             });
                           } else {
                             _addBrand(WithBrands(
@@ -929,8 +1007,11 @@ class _AddBrandDialogState extends State<AddBrandDialog> {
   Future<void> _addBrand(WithBrands brand) async {
     Navigator.pop(context);
 
-    context.read<BrandCubit>().add(
-        {'brand': brand.brand, 'category_id': brand.categoryId.toString()});
+    context.read<BrandCubit>().add({
+      'brand': brand.brand,
+      'category_id': brand.categoryId.toString(),
+      'main_category_id': widget.mainCategory.id.toString()
+    });
   }
 }
 
@@ -939,12 +1020,14 @@ class BrandsWidget extends StatefulWidget {
   final bool isExpanded;
   final VoidCallback onExpandToggle;
   final VoidCallback onProductAdded;
+  final MainCategory mainCategory;
   const BrandsWidget(
       {super.key,
       required this.brand,
       required this.isExpanded,
       required this.onExpandToggle,
-      required this.onProductAdded});
+      required this.onProductAdded,
+      required this.mainCategory});
 
   @override
   State<BrandsWidget> createState() => _BrandsWidgetState();
@@ -1013,6 +1096,7 @@ class _BrandsWidgetState extends State<BrandsWidget> {
                       context: context,
                       builder: (context) => AddBrandDialog(
                         brand: widget.brand,
+                        mainCategory: widget.mainCategory,
                       ),
                     );
                   },
@@ -1118,7 +1202,7 @@ class _BrandsWidgetState extends State<BrandsWidget> {
         // ),
         if (widget.isExpanded)
           SizedBox(
-            height: 150,
+            height: 50,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -1128,6 +1212,7 @@ class _BrandsWidgetState extends State<BrandsWidget> {
                       context: context,
                       builder: (context) => AddProductDialogWidget(
                         withBrands: widget.brand,
+                        mainCategory: widget.mainCategory,
                         onSuccess: () {
                           // Call the callback to notify the parent
                           widget.onProductAdded();
@@ -1135,17 +1220,10 @@ class _BrandsWidgetState extends State<BrandsWidget> {
                       ),
                     );
                   },
-                  child: Card(
+                  child: const Card(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.add),
-                          Gap(10),
-                          Text("Add Product")
-                        ],
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: Center(child: Text("Add Product")),
                     ),
                   ),
                 ),
@@ -1156,6 +1234,7 @@ class _BrandsWidgetState extends State<BrandsWidget> {
                             e,
                             key: UniqueKey(),
                             withBrands: widget.brand,
+                            mainCategory: widget.mainCategory,
                             onSuccess: () {
                               // Call the callback to notify the parent
                               widget.onProductAdded();
@@ -1178,12 +1257,13 @@ class AddProductDialogWidget extends StatefulWidget {
   final WithProducts? product;
   final WithBrands withBrands;
   final VoidCallback onSuccess;
-  const AddProductDialogWidget({
-    super.key,
-    this.product,
-    required this.withBrands,
-    required this.onSuccess,
-  });
+  final MainCategory mainCategory;
+  const AddProductDialogWidget(
+      {super.key,
+      this.product,
+      required this.withBrands,
+      required this.onSuccess,
+      required this.mainCategory});
 
   @override
   State<AddProductDialogWidget> createState() => _AddProductDialogWidgetState();
@@ -1219,44 +1299,6 @@ class _AddProductDialogWidgetState extends State<AddProductDialogWidget> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text("  ${widget.product != null ? "Edit" : "Add"} Product"),
-                const Gap(10),
-                InkWell(
-                  onTap: () async {
-                    final xFile = await ImagePicker().pickImage(
-                      source: ImageSource.gallery,
-                      imageQuality: 30,
-                      maxHeight: 512,
-                      maxWidth: 512,
-                    );
-
-                    setState(() {
-                      if (xFile?.path.isNotEmpty ?? false) {
-                        file = File(xFile!.path);
-                      }
-                    });
-                  },
-                  child: SizedBox(
-                    height: 120,
-                    width: 120,
-                    child: file != null
-                        ? Image.file(
-                            file!,
-                            fit: BoxFit.cover,
-                          )
-                        : Image.network(
-                            widget.product != null
-                                ? '${APIConst.productImage}${widget.product?.image?.replaceAll('"', '')}'
-                                : defualtNoImage,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const SizedBox(
-                              height: 80,
-                              width: 80,
-                              child: Icon(Icons.image_not_supported_outlined),
-                            ),
-                          ),
-                  ),
-                ),
                 const Gap(20),
                 TextField(
                   maxLength: 30,
@@ -1286,7 +1328,8 @@ class _AddProductDialogWidgetState extends State<AddProductDialogWidget> {
           widget.product!.categoryId.toString(),
           widget.product!.brandIDs.toString(),
           file,
-          productController.text);
+          productController.text,
+          widget.mainCategory.id.toString());
       Navigator.pop(context);
     }
   }
@@ -1295,14 +1338,13 @@ class _AddProductDialogWidgetState extends State<AddProductDialogWidget> {
     if (productController.text.trim().isEmpty) {
       Fluttertoast.showToast(msg: "Add Product Name");
       return;
-    } else if (file == null) {
-      Fluttertoast.showToast(msg: 'Please upload product image');
     } else {
       context.read<BrandCubit>().addProduct(
           widget.withBrands.categoryId.toString(),
           widget.withBrands.id.toString(),
           file,
-          productController.text);
+          productController.text,
+          widget.mainCategory.id.toString());
       widget.onSuccess();
       Navigator.pop(context);
     }
@@ -1334,8 +1376,12 @@ class ProductCard extends StatelessWidget {
   final WithProducts product;
   final WithBrands withBrands;
   final VoidCallback onSuccess;
+  final MainCategory mainCategory;
   const ProductCard(this.product,
-      {super.key, required this.withBrands, required this.onSuccess});
+      {super.key,
+      required this.withBrands,
+      required this.onSuccess,
+      required this.mainCategory});
 
   @override
   Widget build(BuildContext context) {
@@ -1347,6 +1393,7 @@ class ProductCard extends StatelessWidget {
             product: product,
             withBrands: withBrands,
             onSuccess: onSuccess,
+            mainCategory: mainCategory,
           ),
         );
       },
@@ -1372,28 +1419,6 @@ class ProductCard extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: Center(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
-                          product.image != null
-                              ? '${APIConst.productImage}${product.image?.replaceAll('"', "")}'
-                              : defualtNoImage,
-                          height: 115,
-                          width: 110,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const SizedBox(
-                            height: 80,
-                            width: 80,
-                            child: Icon(Icons.image_not_supported_outlined),
-                          ),
-                          fit: BoxFit.fill,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Gap(10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

@@ -2,10 +2,10 @@ import 'package:app/constants/image.dart';
 import 'package:app/cubit/auth/ath-state.dart';
 import 'package:app/cubit/auth/auth-cubit.dart';
 import 'package:app/screens/admin/admin_home_screen.dart';
-import 'package:app/screens/home_screen.dart';
 import 'package:app/screens/manager/manager_home_screen.dart';
 import 'package:app/screens/register_screen.dart';
 import 'package:app/screens/reset_password_screen.dart';
+import 'package:app/screens/view_products_screen.dart';
 import 'package:app/utils/session_manager.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
@@ -199,8 +199,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         switch (state.loginModel.data?.type?.toLowerCase()) {
                           case 'admin':
                             return const AdminDashboard();
-                          case 'importer':
-                            return const RestaurantDashboardPage();
+                          case 'retailer':
+                            return const ProductsListScreen();
+                          case 'restaurant':
+                            return const ProductsListScreen();
+                          case 'wholesaler':
+                            return const ProductsListScreen();
                           case 'driver':
                             return const ManagerDashboard();
                           default:
