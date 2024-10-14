@@ -68,7 +68,7 @@ class StatusCard extends StatelessWidget {
                   ],
                   // const Gap(8
                   CustomeText(
-                    text: "Receipt No: #$receiptNo",
+                    text: "Order No: #$receiptNo",
                     color: kPrimaryColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

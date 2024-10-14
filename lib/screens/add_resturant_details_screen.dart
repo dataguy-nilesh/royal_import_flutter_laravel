@@ -266,6 +266,19 @@ class _AddRestaurantDetailsScreenState
                     },
                   ),
                   const Gap(10),
+
+                  TextFormField(
+                    controller: _businessNameController,
+                    decoration: const InputDecoration(
+                        labelText: 'Business / Company Name'),
+                    validator: (value) {
+                      if (value?.isEmpty ?? true) {
+                        return 'Please enter the business name';
+                      }
+                      return null;
+                    },
+                  ),
+                  const Gap(10),
                   TextFormField(
                     controller: _tradingNameController,
                     decoration:
@@ -273,18 +286,6 @@ class _AddRestaurantDetailsScreenState
                     validator: (value) {
                       if (value?.isEmpty ?? true) {
                         return 'Please enter the trading name';
-                      }
-                      return null;
-                    },
-                  ),
-                  const Gap(10),
-                  TextFormField(
-                    controller: _businessNameController,
-                    decoration:
-                        const InputDecoration(labelText: 'Business Name'),
-                    validator: (value) {
-                      if (value?.isEmpty ?? true) {
-                        return 'Please enter the business name';
                       }
                       return null;
                     },

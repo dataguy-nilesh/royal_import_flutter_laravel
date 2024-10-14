@@ -286,7 +286,13 @@ class _PartnersAddUpdateDetailsPageState
                               child: Icon(Icons.image_not_supported_outlined),
                             ),
                           )
-                        : const Icon(Icons.add_a_photo),
+                        : Center(
+                            child: Image.asset(
+                              'assets/images/signature.png',
+                              width: 30,
+                              height: 30,
+                            ),
+                          ),
               ),
             ),
             const SizedBox(height: 16.0),

@@ -27,8 +27,17 @@ class _ManagerOrderScreenState extends State<ManagerOrderScreen>
   @override
   void initState() {
     tabController = TabController(length: 3, vsync: this);
-    context.read<OrderCubit>().orderList();
+    _fetchOrders(); // Fetch orders on init
     super.initState();
+  }
+
+  Future<void> _fetchOrders() async {
+    context.read<OrderCubit>().orderList();
+  }
+
+  Future<void> _onRefresh() async {
+    // Re-fetch the orders when refreshing
+    await _fetchOrders();
   }
 
   @override
@@ -63,207 +72,76 @@ class _ManagerOrderScreenState extends State<ManagerOrderScreen>
             indicatorSize: TabBarIndicatorSize.tab,
             indicatorColor: kPrimaryColor,
           ),
-          // const Gap(20),
           Expanded(
             child: BlocConsumer<OrderCubit, OrderState>(
-                listener: (context, state) {
-              if (state is OrderListLoaded) {
-                if (state.orderListModel.success == true) {
-                  pendingList = state.orderListModel.pendingOrders!;
-                  confirmedList = state.orderListModel.confirmedOrders!;
-                  canceledList = state.orderListModel.canceledOrders!;
-                } else {
-                  Fluttertoast.showToast(msg: 'Data not found!');
+              listener: (context, state) {
+                if (state is OrderListLoaded) {
+                  if (state.orderListModel.success == true) {
+                    setState(() {
+                      pendingList = state.orderListModel.pendingOrders!;
+                      confirmedList = state.orderListModel.confirmedOrders!;
+                      canceledList = state.orderListModel.canceledOrders!;
+                    });
+                  } else {
+                    Fluttertoast.showToast(msg: 'Data not found!');
+                  }
+                } else if (state is OrderListError) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Something went wrong. Please try again!'),
+                  ));
                 }
-              } else if (state is OrderListError) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('Something went wrong. Please try again!')));
-              }
-            }, builder: (context, state) {
-              if (state is OrderListLoading) {
-                return const LoadingWidget();
-              }
-              return TabBarView(
-                controller: tabController,
-                children: [
-                  pendingList.isEmpty
-                      ? const Center(
-                          child: Text('No Pending order'),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(10),
-                          itemCount: pendingList.length,
-                          itemBuilder: (context, index) {
-                            final order = pendingList[index];
+              },
+              builder: (context, state) {
+                if (state is OrderListLoading) {
+                  return const LoadingWidget();
+                }
 
-                            return StatusCard(
-                              restName: order.orders?.first.user?.withRestaurant
-                                      ?.first.businessName ??
-                                  '',
-                              date: DateFormat('dd MMM,\nyyy').format(
-                                  DateTime.parse(
-                                      '${order.orders?.first.createdAt.toString()}')),
-                              receiptNo: order.receiptNo.toString(),
-                              status: order.orders?.first.status,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        OrderDetailsScreen(order: order),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                  confirmedList.isEmpty
-                      ? const Center(
-                          child: Text('No Pending order'),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(10),
-                          itemCount: confirmedList.length,
-                          itemBuilder: (context, index) {
-                            final order = confirmedList[index];
-
-                            return StatusCard(
-                              restName: order.orders?.first.user?.withRestaurant
-                                      ?.first.businessName ??
-                                  '',
-                              date: DateFormat('dd MMM,\nyyy').format(
-                                  DateTime.parse(
-                                      '${order.orders?.first.createdAt.toString()}')),
-                              receiptNo: order.receiptNo.toString(),
-                              status: order.orders?.first.status,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        OrderDetailsScreen(order: order),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                  canceledList.isEmpty
-                      ? const Center(
-                          child: Text('No Pending order'),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(10),
-                          itemCount: canceledList.length,
-                          itemBuilder: (context, index) {
-                            final order = canceledList[index];
-
-                            return StatusCard(
-                              restName: order.orders?.first.user?.withRestaurant
-                                      ?.first.businessName ??
-                                  '',
-                              date: DateFormat('dd MMM,\nyyy').format(
-                                  DateTime.parse(
-                                      '${order.orders?.first.createdAt.toString()}')),
-                              receiptNo: order.receiptNo.toString(),
-                              status: order.orders?.first.status,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        OrderDetailsScreen(order: order),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                  // pendingList.isEmpty
-                  //     ? const Center(child: Text("No pending order"))
-                  //     : ListView.builder(
-                  //         padding: const EdgeInsets.all(10),
-                  //         itemCount: pendingList.length,
-                  //         itemBuilder: (context, index) {
-                  //           final order = pendingList[index];
-                  //           final date = DateTime.parse(order.orderDate ?? "");
-                  //           return StatusCard(
-                  //             restName: order.restaurant?.businessName ?? "",
-                  //             date: DateFormat('dd MMM,\nyyy').format(date),
-                  //             receiptNo: order.receiptNo.toString(),
-                  //             status: order.status,
-                  //             onTap: () {
-                  //               Navigator.push(
-                  //                 context,
-                  //                 MaterialPageRoute(
-                  //                   builder: (context) =>
-                  //                       OrderDetailsScreen(order),
-                  //                 ),
-                  //               );
-                  //             },
-                  //           );
-                  //         },
-                  //       ),
-                  // confirmList.isEmpty
-                  //     ? const Center(
-                  //         child: Text('No confirmed orders'),
-                  //       )
-                  //     : ListView.builder(
-                  //         padding: const EdgeInsets.all(10),
-                  //         itemCount: confirmList.length,
-                  //         itemBuilder: (context, index) {
-                  //           final order = confirmList[index];
-                  //           final date = DateTime.parse(order.orderDate ?? "");
-                  //           return StatusCard(
-                  //             restName: order.restaurant?.businessName ?? "",
-                  //             date: DateFormat('dd MMM,\nyyy').format(date),
-                  //             receiptNo: order.receiptNo.toString(),
-                  //             status: order.status,
-                  //             onTap: () {
-                  //               Navigator.push(
-                  //                 context,
-                  //                 MaterialPageRoute(
-                  //                   builder: (context) =>
-                  //                       OrderDetailsScreen(order),
-                  //                 ),
-                  //               );
-                  //             },
-                  //           );
-                  //         },
-                  //       ),
-                  // canceledList.isEmpty
-                  //     ? const Center(
-                  //         child: Text('No canceled orders'),
-                  //       )
-                  //     : ListView.builder(
-                  //         padding: const EdgeInsets.all(10),
-                  //         itemCount: canceledList.length,
-                  //         itemBuilder: (context, index) {
-                  //           final order = canceledList[index];
-                  //           final date = DateTime.parse(order.orderDate ?? "");
-                  //           return StatusCard(
-                  //             restName: order.restaurant?.businessName ?? "",
-                  //             date: DateFormat('dd MMM,\nyyy').format(date),
-                  //             receiptNo: order.receiptNo.toString(),
-                  //             status: order.status,
-                  //             onTap: () {
-                  //               Navigator.push(
-                  //                 context,
-                  //                 MaterialPageRoute(
-                  //                   builder: (context) =>
-                  //                       OrderDetailsScreen(order),
-                  //                 ),
-                  //               );
-                  //             },
-                  //           );
-                  //         },
-                  //       ),
-                ],
-              );
-            }),
+                return TabBarView(
+                  controller: tabController,
+                  children: [
+                    _buildOrderList(pendingList, 'No Pending orders'),
+                    _buildOrderList(confirmedList, 'No Confirmed orders'),
+                    _buildOrderList(canceledList, 'No Canceled orders'),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildOrderList(List<OrderData> orders, String emptyMessage) {
+    return RefreshIndicator(
+      onRefresh: _onRefresh, // Trigger refresh on swipe down
+      child: orders.isEmpty
+          ? Center(child: Text(emptyMessage))
+          : ListView.builder(
+              padding: const EdgeInsets.all(10),
+              itemCount: orders.length,
+              itemBuilder: (context, index) {
+                final order = orders[index];
+
+                return StatusCard(
+                  restName: order.orders?.first.user?.withRestaurant?.first
+                          .businessName ??
+                      '',
+                  date: DateFormat('dd MMM,\nyyy').format(DateTime.parse(
+                      '${order.orders?.first.createdAt.toString()}')),
+                  receiptNo: order.receiptNo.toString(),
+                  status: order.orders?.first.status,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => OrderDetailsScreen(order: order),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }

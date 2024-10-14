@@ -40,34 +40,43 @@ class _AddUpdateOrderScreenState extends State<AddUpdateOrderScreen> {
     super.initState();
   }
 
+  Future<void> _refreshData() async {
+    // Refresh the data
+    await context.read<OrderCubit>().regularOrder();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         elevation: 1,
         title: Text("${widget.order != null ? "Edit" : ""} Regular Order"),
+        // leading: InkWell(
+        //     onTap: () => Navigator.pushReplacement(context,
+        //         MaterialPageRoute(builder: (_) => const ProductsListScreen())),
+        //     child: const Icon(Icons.arrow_back)),
       ),
-      body: BlocConsumer<OrderCubit, OrderState>(listener: (context, state) {
-        if (state is RegularOrderLoaded) {
-          cartList.clear();
-          if (state.regularOrderListModel.success == true) {
-            cartList = state.regularOrderListModel.data!;
-            log(cartList.length.toString());
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                content: Text('Something went wrong. Please try again!')));
-          }
-        } else if (state is RegularOrderError) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Something went wrong. Please try again!')));
-        }
-      }, builder: (context, state) {
-        if (state is RegularOrderLoading) {
-          return const LoadingWidget();
-        }
-        return Column(
-          children: [
-            Expanded(
+      body: Column(
+        children: [
+          BlocConsumer<OrderCubit, OrderState>(listener: (context, state) {
+            if (state is RegularOrderLoaded) {
+              cartList.clear();
+              if (state.regularOrderListModel.success == true) {
+                cartList = state.regularOrderListModel.data!;
+                log(cartList.length.toString());
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Something went wrong. Please try again!')));
+              }
+            } else if (state is RegularOrderError) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('Something went wrong. Please try again!')));
+            }
+          }, builder: (context, state) {
+            if (state is RegularOrderLoading) {
+              return const Expanded(child: LoadingWidget());
+            }
+            return Expanded(
                 child: BlocListener<CartCubit, CartState>(
               listener: (context, state) {
                 if (state is DeleteCartItemLoading) {
@@ -85,181 +94,79 @@ class _AddUpdateOrderScreenState extends State<AddUpdateOrderScreen> {
                       const SnackBar(content: Text('Item not deleted')));
                 }
               },
-              child: ListView.builder(
-                itemCount: cartList.length,
-                itemBuilder: (context, index) {
-                  return ProductWRef(
-                    cartList[index],
-                    onChange: (p0) {
-                      cartList[index].qty = p0.qty.toString();
-                      print(cartList[index].qty);
-                      setState(() {});
-                    },
-                    onRemove: (p0) {},
-                  );
-                },
+              child: RefreshIndicator(
+                onRefresh: _refreshData,
+                child: cartList.isEmpty
+                    ? const Center(
+                        child: Text("No Order Found"),
+                      )
+                    : ListView.builder(
+                        itemCount: cartList.length,
+                        itemBuilder: (context, index) {
+                          return ProductWRef(
+                            cartList[index],
+                            onChange: (p0) {
+                              cartList[index].qty = p0.qty.toString();
+                              print(cartList[index].qty);
+                              setState(() {});
+                            },
+                            onRemove: (p0) {},
+                          );
+                        },
+                      ),
               ),
-            )),
-            BlocListener<OrderCubit, OrderState>(
-              listener: (context, state) {
-                if (state is AddOrderLoading) {
-                  showLoadingWidget(context);
-                } else if (state is AddOrderLoaded) {
-                  hideLoadingWidget(context);
-                  if (state.addOrderModel.success == true) {
-                    log(state.addOrderModel.toJson().toString());
-                    successfulOrderPlaced(context);
-                  }
-                } else if (state is AddOrderError) {
-                  hideLoadingWidget(context);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content:
-                          Text('Something went wrong. Please try again!')));
+            ));
+          }),
+          BlocListener<OrderCubit, OrderState>(
+            listener: (context, state) {
+              if (state is AddOrderLoading) {
+                showLoadingWidget(context);
+              } else if (state is AddOrderLoaded) {
+                hideLoadingWidget(context);
+                if (state.addOrderModel.success == true) {
+                  log(state.addOrderModel.toJson().toString());
+                  successfulOrderPlaced(context);
                 }
-              },
-              child: Container(
-                padding: const EdgeInsets.all(15),
-                color: white,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () async {
-                        if (cartList.isNotEmpty) {
-                          List<Map<String, dynamic>> simplifiedList =
-                              cartList.map((cart) {
-                            return {
-                              'product_id': cart.productId.toString(),
-                              'user_id': cart.userId.toString(),
-                              'qty': cart.qty.toString(),
-                              'receipt_no': DateTime.now()
-                                  .millisecondsSinceEpoch
-                                  .toString()
-                            };
-                          }).toList();
-                          log(simplifiedList.toList().toString());
-                          context.read<OrderCubit>().addOrder(simplifiedList);
-                        }
-                        // log(cartList.map((e) => e.toJson()).toList().toString());
-                        // log(jsonEncode(cartList));
-                      },
-                      child: Text(
-                          '${widget.order != null ? "Save" : "Create"} Order'),
-                    ),
-                  ],
-                ),
+              } else if (state is AddOrderError) {
+                hideLoadingWidget(context);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Something went wrong. Please try again!')));
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.all(15),
+              color: white,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (cartList.isNotEmpty) {
+                        List<Map<String, dynamic>> simplifiedList =
+                            cartList.map((cart) {
+                          return {
+                            'product_id': cart.productId.toString(),
+                            'user_id': cart.userId.toString(),
+                            'qty': cart.qty.toString(),
+                            'receipt_no':
+                                DateTime.now().millisecondsSinceEpoch.toString()
+                          };
+                        }).toList();
+                        log(simplifiedList.toList().toString());
+                        context.read<OrderCubit>().addOrder(simplifiedList);
+                      }
+                      // log(cartList.map((e) => e.toJson()).toList().toString());
+                      // log(jsonEncode(cartList));
+                    },
+                    child: Text(
+                        '${widget.order != null ? "Save" : "Create"} Order'),
+                  ),
+                ],
               ),
-            )
-          ],
-        );
-      }),
-      // body: Column(
-      //   children: [
-      //     Expanded(
-      //       child: FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      //           future: FirebaseFirestore.instance
-      //               .collection('users')
-      //               .doc(SessionManager.userId)
-      //               .collection("cart")
-      //               .get(),
-      //           builder: (context, snapshot) {
-      //             //
-      //             if (!snapshot.hasData) {
-      //               return const Center(child: CircularProgressIndicator());
-      //             }
-      //             //
-      //             if (snapshot.data?.docs.isEmpty ?? true) {
-      //               return const Center(
-      //                 child: Text(
-      //                   "Please select your favourite items from All products",
-      //                 ),
-      //               );
-      //             }
-
-      //             final cartItemsRef = (snapshot.data?.docs ?? []);
-
-      //             return ListView(
-      //               controller: _scrollController,
-      //               children: cartItemsRef
-      //                   .map((e) => ProductWRef(
-      //                         order: widget.order,
-      //                         e,
-      //                         onChange: (cartItem) {
-      //                           if (cartList.contains(cartItem)) {
-      //                             cartList.remove(cartItem);
-      //                           }
-      //                           cartList.add(cartItem);
-      //                         },
-      //                         onRemove: (cartItem) {
-      //                           cartList.remove(cartItem);
-      //                           setState(() {});
-      //                         },
-      //                         key: UniqueKey(),
-      //                       ))
-      //                   .toList(),
-      //           }),
-      //     ),
-      //     Container(
-      //       padding: const EdgeInsets.all(15),
-      //       color: white,
-      //       child: Column(
-      //         mainAxisSize: MainAxisSize.min,
-      //         children: [
-      //           ElevatedButton(
-      //             onPressed: () async {
-      //               showDialog(
-      //                 context: context,
-      //                 builder: (context) => const LoadingWidget(),
-      //                 useSafeArea: true,
-      //                 barrierDismissible: false,
-      //               );
-
-      //               cartList.removeWhere((element) => element.qty == 0);
-
-      //               final resData = RestaurantData.fromJson(
-      //                   (await FirebaseFirestore.instance
-      //                           .collection('restaurants')
-      //                           .doc(SessionManager.userId)
-      //                           .get())
-      //                       .data()!);
-      //               if (widget.order == null) {
-      //                 int id = DateTime.now().millisecondsSinceEpoch;
-      //                 FirebaseFirestore.instance
-      //                     .collection('orders')
-      //                     .doc(id.toString())
-      //                     .set(
-      //                       Order(
-      //                         orderDate: DateTime.now().toIso8601String(),
-      //                         receiptNo: id,
-      //                         status: "Pending",
-      //                         cart: cartList,
-      //                         restaurant: resData,
-      //                       ).toJson(),
-      //                     )
-      //                     .then((value) {
-      //                   Navigator.pop(context);
-      //                   successfulOrderPlaced(context);
-      //                 });
-      //               } else {
-      //                 FirebaseFirestore.instance
-      //                     .collection('orders')
-      //                     .doc(widget.order!.receiptNo!.toString())
-      //                     .update(
-      //                         widget.order!.copyWith(cart: cartList).toJson())
-      //                     .then((value) {
-      //                   Navigator.pop(context);
-      //                   successfulOrderEdited(context);
-      //                 });
-      //               }
-      //             },
-      //             child:
-      //                 Text('${widget.order != null ? "Save" : "Create"} Order'),
-      //           ),
-      //         ],
-      //       ),
-      //     )
-      //   ],
-      // ),
+            ),
+          )
+        ],
+      ),
     );
   }
 
@@ -700,6 +607,9 @@ class _ProductWStateRef extends State<ProductWRef> {
             InkWell(
               onTap: () {
                 context.read<CartCubit>().deleteCart(widget.cart.id.toString());
+                context
+                    .read<CartCubit>()
+                    .removeProductFromCart(widget.cart.productId.toString());
               },
               child: const CircleAvatar(
                 radius: 12,

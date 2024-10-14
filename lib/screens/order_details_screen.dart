@@ -173,7 +173,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                     fontWeight: FontWeight.w500,
                                   ),
                                 const CustomeText(
-                                  text: "Receipt No:",
+                                  text: "Order No:",
                                   color: kPrimaryColor,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -468,8 +468,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             acceptedBy:
                 widget.order.orders?.first.acceptedByUser?.fullname ?? '',
             mainCategoryList: mainCategoryListModel.data!,
-            acceptedAt: widget.order.orders?.first.acceptedAt??''
-            ),
+            acceptedAt: widget.order.orders?.first.acceptedAt ?? ''),
       );
       print("File : ${file?.path}");
       try {

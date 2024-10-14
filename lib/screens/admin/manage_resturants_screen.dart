@@ -24,6 +24,10 @@ class _ManageResturantsScreenState extends State<ManageResturantsScreen> {
     super.initState();
   }
 
+  Future<void> _onRefresh() async {
+    await context.read<RestaurantCubit>().list();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,34 +48,44 @@ class _ManageResturantsScreenState extends State<ManageResturantsScreen> {
             if (state is RestaurantListLoading) {
               return const LoadingWidget();
             }
-            return ListView.builder(
-              itemCount: list.length,
-              itemBuilder: (context, index) {
-                final resturant = list[index];
+            return RefreshIndicator(
+              onRefresh: _onRefresh,
+              child: list.isEmpty
+                  ? const Expanded(
+                      child: Center(
+                      child: Text("No Restaurant Found"),
+                    ))
+                  : ListView.builder(
+                      itemCount: list.length,
+                      itemBuilder: (context, index) {
+                        final resturant = list[index];
 
-                return GenericActionCard(
-                  onEdit: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) =>
-                        AddRestaurantDetailsScreen(data: resturant),
-                  )),
-                  child: ListTile(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) =>
-                          RestaurantViewPage(restaurantData: resturant),
-                    )),
-                    // leading: CircleAvatar(
-                    //   minRadius: 30,
-                    //   maxRadius: 30,
-                    //   backgroundImage: NetworkImage(
-                    //     '${APIConst.restaurantImage}${resturant.bImage?.replaceAll('"', "").toString()}',
-                    //   ),
-                    // ),
-                    title: Text(resturant.businessName ?? ''),
+                        return GenericActionCard(
+                          onEdit: () =>
+                              Navigator.of(context).push(MaterialPageRoute(
+                            builder: (context) =>
+                                AddRestaurantDetailsScreen(data: resturant),
+                          )),
+                          child: ListTile(
+                            onTap: () =>
+                                Navigator.of(context).push(MaterialPageRoute(
+                              builder: (context) =>
+                                  RestaurantViewPage(restaurantData: resturant),
+                            )),
+                            // leading: CircleAvatar(
+                            //   minRadius: 30,
+                            //   maxRadius: 30,
+                            //   backgroundImage: NetworkImage(
+                            //     '${APIConst.restaurantImage}${resturant.bImage?.replaceAll('"', "").toString()}',
+                            //   ),
+                            // ),
+                            title: Text(resturant.businessName ?? ''),
 
-                    // subtitle: Text(resturant.contactNo),
-                  ),
-                );
-              },
+                            // subtitle: Text(resturant.contactNo),
+                          ),
+                        );
+                      },
+                    ),
             );
           },
         ));

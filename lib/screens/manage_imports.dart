@@ -26,6 +26,10 @@ class _ManageImportsScreenState extends State<ManageImportsScreen> {
     super.initState();
   }
 
+  Future<void> _onRefresh() async {
+    await context.read<UserCubit>().list();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -38,7 +42,9 @@ class _ManageImportsScreenState extends State<ManageImportsScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const AddManagerScreen(),
+                  builder: (context) => const AddManagerScreen(
+                    isDriver: false,
+                  ),
                 ),
               );
             },
@@ -73,65 +79,71 @@ class _ManageImportsScreenState extends State<ManageImportsScreen> {
           if (state is UserListLoading) {
             return const LoadingWidget();
           }
-          return list.isEmpty
-              ? const Center(child: Text('No Data'))
-              : ListView.builder(
-                  itemCount: list
-                      .where((user) =>
-                          user.type?.toLowerCase() !=
-                              EmpType.driver.getStringValue() &&
-                          user.type?.toLowerCase() !=
-                              EmpType.admin.getStringValue())
-                      .length,
-                  itemBuilder: (context, index) {
-                    final user = list
+          return RefreshIndicator(
+            onRefresh: _onRefresh,
+            child: list.isEmpty
+                ? const Center(child: Text('No Data'))
+                : ListView.builder(
+                    itemCount: list
                         .where((user) =>
                             user.type?.toLowerCase() !=
                                 EmpType.driver.getStringValue() &&
                             user.type?.toLowerCase() !=
                                 EmpType.admin.getStringValue())
-                        .toList()[index];
-                    Status? status =
-                        statusFromString(user.status!.toLowerCase());
-                    return GenericActionCard(
-                      onEdit: () =>
-                          Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => AddManagerScreen(user: user),
-                      )),
-                      onDeleteConfirm: () async {
-                        context
-                            .read<UserCubit>()
-                            .deleteUser(user.id.toString());
-                      },
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          minRadius: 25,
-                          maxRadius: 25,
-                          child: Text(
-                            user.fullname![0].toCapitalized(),
-                            style: const TextStyle(
-                              fontSize: 20,
-                              color: white,
-                              fontWeight: FontWeight.bold,
+                        .length,
+                    itemBuilder: (context, index) {
+                      final user = list
+                          .where((user) =>
+                              user.type?.toLowerCase() !=
+                                  EmpType.driver.getStringValue() &&
+                              user.type?.toLowerCase() !=
+                                  EmpType.admin.getStringValue())
+                          .toList()[index];
+                      Status? status =
+                          statusFromString(user.status!.toLowerCase());
+                      return GenericActionCard(
+                        onEdit: () =>
+                            Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) => AddManagerScreen(
+                            user: user,
+                            isDriver: false,
+                          ),
+                        )),
+                        onDeleteConfirm: () async {
+                          context
+                              .read<UserCubit>()
+                              .deleteUser(user.id.toString());
+                        },
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: CircleAvatar(
+                            minRadius: 25,
+                            maxRadius: 25,
+                            child: Text(
+                              user.fullname![0].toCapitalized(),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                color: white,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
+                          title: Text(user.fullname!.toCapitalized()),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(user.contactNo ?? ''),
+                              Text(
+                                '${user.type!.toCapitalized()} (${user.withRestaurant!.isEmpty ? 'NA' : user.withRestaurant!.first.businessName.toString()})',
+                              ),
+                            ],
+                          ),
+                          trailing: getUserStatus(status!),
                         ),
-                        title: Text(user.fullname!.toCapitalized()),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(user.contactNo ?? ''),
-                            Text(
-                              '${user.type!.toCapitalized()} (${user.withRestaurant!.isEmpty ? 'NA' : user.withRestaurant!.first.businessName.toString()})',
-                            ),
-                          ],
-                        ),
-                        trailing: getUserStatus(status!),
-                      ),
-                    );
-                  },
-                );
+                      );
+                    },
+                  ),
+          );
         }));
   }
 

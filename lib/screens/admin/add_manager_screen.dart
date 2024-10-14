@@ -15,7 +15,8 @@ import '../../utils/session_manager.dart';
 
 class AddManagerScreen extends StatefulWidget {
   final UserData? user;
-  const AddManagerScreen({super.key, this.user});
+  final bool isDriver;
+  const AddManagerScreen({super.key, this.user, required this.isDriver});
 
   @override
   State createState() => _AddManagerScreenState();
@@ -46,10 +47,14 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
       _contactNoController.text = widget.user?.contactNo ?? "";
       loginType = widget.user!.type != null
           ? getEmpTypeFromString(widget.user!.type!)
-          : EmpType.driver;
+          : widget.isDriver
+              ? EmpType.driver
+              : EmpType.restaurant;
       status = widget.user!.status != null
           ? getStatusFromString(widget.user!.status!)
           : Status.in_verification;
+    } else {
+      loginType = widget.isDriver ? EmpType.driver : EmpType.restaurant;
     }
     getUserData();
     super.initState();
@@ -227,15 +232,26 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
                         EmpType.admin.getStringValue().toLowerCase()) ...[
                       DropdownButtonFormField<EmpType>(
                         value: loginType,
-                        items: EmpType.values
-                            .where((e) =>
-                                e != EmpType.admin && e != EmpType.importer)
-                            .map((e) => DropdownMenuItem(
-                                  value: e,
-                                  child:
-                                      Text(e.getStringValue().toCapitalized()),
-                                ))
-                            .toList(),
+                        items: widget.isDriver
+                            ? EmpType.values
+                                .where((element) => element == EmpType.driver)
+                                .map((e) => DropdownMenuItem(
+                                      value: e,
+                                      child: Text(
+                                          e.getStringValue().toCapitalized()),
+                                    ))
+                                .toList()
+                            : EmpType.values
+                                .where((e) =>
+                                    e != EmpType.admin &&
+                                    e != EmpType.importer &&
+                                    e != EmpType.driver)
+                                .map((e) => DropdownMenuItem(
+                                      value: e,
+                                      child: Text(
+                                          e.getStringValue().toCapitalized()),
+                                    ))
+                                .toList(),
                         style: const TextStyle(fontSize: 16, color: black),
                         decoration: const InputDecoration(
                           labelText: 'Select Type',

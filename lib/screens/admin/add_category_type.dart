@@ -40,8 +40,8 @@ class _CategoryTypeScreenState extends State<CategoryTypeScreen> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        Navigator.pushReplacement(
-            context, MaterialPageRoute(builder: (_) => ManageProductScreen()));
+        Navigator.pushReplacement(context,
+            MaterialPageRoute(builder: (_) => const ManageProductScreen()));
         return false;
       },
       child: Scaffold(
@@ -162,18 +162,64 @@ class _CategoryTypeScreenState extends State<CategoryTypeScreen> {
                           ));
                 }),
               ),
-              OutlinedButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => AddMainCategoryDialog(
-                      subCategory: SubCategory(
-                        mainCategory: '',
-                      ),
-                    ),
-                  );
+              BlocListener<MainCategoryCubit, MainCategoryState>(
+                listener: (context, state) {
+                  log(state.toString());
+                  if (state is AddMainCategoryLoading) {
+                    showLoadingWidget(context);
+                  }
+                  if (state is AddMainCategoryLoaded) {
+                    Navigator.pop(context);
+
+                    if (state.addMainCategoryModel.success == true) {
+                      log("==========> ${state.addMainCategoryModel.success}");
+                      // Fluttertoast.showToast(
+                      //     msg: state.questionCategoryModel.message
+                      //         .toString());
+                      context.read<MainCategoryCubit>().updatedList();
+                    } else {
+                      log("==========>");
+                      // Fluttertoast.showToast(
+                      //     msg: state.addMainCategoryModel.message
+                      //         .toString());
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(
+                              state.addMainCategoryModel.message.toString())));
+                    }
+                  } else if (state is AddMainCategoryError) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content:
+                            Text('Something went wrong!. Please try again!')));
+                  } else if (state is UpdateMainCategoryLoading) {
+                    showLoadingWidget(context);
+                  } else if (state is UpdateMainCategoryLoaded) {
+                    Navigator.pop(context);
+                    if (state.updateMainCategoryModel.success == true) {
+                      context.read<MainCategoryCubit>().updatedList();
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(state.updateMainCategoryModel.message
+                              .toString())));
+                    }
+                  } else if (state is UpdateMainCategoryError) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content:
+                            Text('Something went wrong!. Please try again!')));
+                  }
                 },
-                child: const Text("Add Main Category"),
+                child: OutlinedButton(
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AddMainCategoryDialog(
+                        subCategory: SubCategory(
+                          mainCategory: '',
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text("Add Main Category"),
+                ),
               ),
             ],
           ),
@@ -231,56 +277,30 @@ class _AddMainCategoryDialogState extends State<AddMainCategoryDialog> {
                           child: const Text("Cancel"))),
                   const Gap(10),
                   Expanded(
-                    child: BlocListener<MainCategoryCubit, MainCategoryState>(
-                      listener: (context, state) {
-                        log(state.toString());
-                        if (state is AddMainCategoryLoaded) {
-                          Navigator.pop(context);
-                          if (state.addMainCategoryModel.success!) {
-                            // Fluttertoast.showToast(
-                            //     msg: state.questionCategoryModel.message
-                            //         .toString());
-                            context.read<MainCategoryCubit>().updatedList();
-                          }
-                        } else if (state is AddMainCategoryError) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                              content: Text(
-                                  'Something went wrong!. Please try again!')));
-                        } else if (state is UpdateMainCategoryLoaded) {
-                          Navigator.pop(context);
-                          context.read<MainCategoryCubit>().updatedList();
-                        } else if (state is UpdateMainCategoryError) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                              content: Text(
-                                  'Something went wrong!. Please try again!')));
+                    child: OutlinedButton(
+                      onPressed: () {
+                        if (_controller.text.trim().isNotEmpty) {
+                          print(widget.subCategory.mainCategory);
+                          final sub = widget.subCategory.copyWith(
+                            mainCategory: _controller.text,
+                          );
+                          // FocusScope.of(context).unfocus();
+                          _addSubCategory(sub);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Error! Add  SubCategory Name!"),
+                            ),
+                          );
                         }
                       },
-                      child: OutlinedButton(
-                        onPressed: () {
-                          if (_controller.text.trim().isNotEmpty) {
-                            print(widget.subCategory.mainCategory);
-                            final sub = widget.subCategory.copyWith(
-                              mainCategory: _controller.text,
-                            );
-                            // FocusScope.of(context).unfocus();
-                            _addSubCategory(sub);
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Error! Add  SubCategory Name!"),
-                              ),
-                            );
-                          }
-                        },
-                        style: OutlinedButton.styleFrom().copyWith(
-                          backgroundColor:
-                              const MaterialStatePropertyAll(kPrimaryColor),
-                          foregroundColor:
-                              const MaterialStatePropertyAll(white),
-                        ),
-                        child: Text(
-                            widget.subCategory.name != null ? "Update" : "Add"),
+                      style: OutlinedButton.styleFrom().copyWith(
+                        backgroundColor:
+                            const MaterialStatePropertyAll(kPrimaryColor),
+                        foregroundColor: const MaterialStatePropertyAll(white),
                       ),
+                      child: Text(
+                          widget.subCategory.name != null ? "Update" : "Add"),
                     ),
                   ),
                 ],
@@ -294,6 +314,7 @@ class _AddMainCategoryDialogState extends State<AddMainCategoryDialog> {
 
   Future<void> _addSubCategory(SubCategory subcat) async {
     FocusScope.of(context).unfocus();
+
     if (widget.subCategory.mainCategory != '') {
       context
           .read<MainCategoryCubit>()
@@ -301,7 +322,7 @@ class _AddMainCategoryDialogState extends State<AddMainCategoryDialog> {
     } else {
       context.read<MainCategoryCubit>().add(subcat.mainCategory);
     }
-
+    Navigator.pop(context);
     // if (widget.subCategory.mainCategory != null) {
     //   // context.read<MainCategoryCubit>().update(subcat.id,
     //   //     {'category_name': subcat.name, 'category_type': subcat.mainCategory});

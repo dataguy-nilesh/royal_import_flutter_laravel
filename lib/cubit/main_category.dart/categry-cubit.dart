@@ -11,14 +11,13 @@ class MainCategoryCubit extends Cubit<MainCategoryState> {
   MainCategoryCubit(this.mainCategoryAPI) : super(MainCategoryInitial());
 
   add(String name) async {
-    try {
-      emit(AddMainCategoryLoading());
-      AddMainCategoryModel addMainCategoryModel =
-          await mainCategoryAPI.add(name);
-      emit(AddMainCategoryLoaded(addMainCategoryModel: addMainCategoryModel));
-    } catch (e) {
-      emit(AddMainCategoryError());
-    }
+    // try {
+    emit(AddMainCategoryLoading());
+    AddMainCategoryModel addMainCategoryModel = await mainCategoryAPI.add(name);
+    emit(AddMainCategoryLoaded(addMainCategoryModel: addMainCategoryModel));
+    // } catch (e) {
+    //   emit(AddMainCategoryError());
+    // }
   }
 
   list() async {

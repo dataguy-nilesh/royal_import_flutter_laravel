@@ -62,7 +62,7 @@ class MyApp extends StatelessWidget {
         BlocProvider<OrderCubit>(create: (_) => OrderCubit(OrderAPI())),
         BlocProvider<CartCubit>(create: (_) => CartCubit(CartAPI())),
         BlocProvider<MainCategoryCubit>(
-            create: (_) => MainCategoryCubit(MainCategoryAPI()))
+            create: (_) => MainCategoryCubit(MainCategoryAPI())),
       ],
       child: MaterialApp(
         title: 'Royal Imports',

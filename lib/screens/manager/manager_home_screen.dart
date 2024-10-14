@@ -81,6 +81,7 @@ class _ManagerDashboardState extends State<ManagerDashboard> {
                   Navigator.of(context)
                       .push(MaterialPageRoute(
                           builder: (_) => AddManagerScreen(
+                                isDriver: true,
                                 user: UserData(
                                     activeJob:
                                         getUserDataModel?.data?.activeJob,

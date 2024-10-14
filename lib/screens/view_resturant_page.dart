@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:app/constants/enums.dart';
 import 'package:app/constants/strings.dart';
 import 'package:app/cubit/partner/partner-cubit.dart';
 import 'package:app/cubit/partner/partner-state.dart';
@@ -235,11 +236,15 @@ class BasicDetailsTab extends StatelessWidget {
         child: Column(
           children: [
             buildDetailRow('Business Type:', restaurantData.businessType ?? ''),
+            buildDetailRow(
+                'Business / Company Name:', restaurantData.businessName ?? ''),
             buildDetailRow('Trading Name:', restaurantData.tradingName ?? ''),
-            buildDetailRow('Business Name:', restaurantData.businessName ?? ''),
             buildDetailRow(
                 'ABN or ACN:', restaurantData.abnAcn.toString() ?? ''),
             buildDetailRow('Address:', restaurantData.address ?? ''),
+            buildDetailRow('Sub:', restaurantData.sub ?? ''),
+            buildDetailRow('Postcode:', restaurantData.postcode ?? ''),
+            buildDetailRow('State:', restaurantData.state ?? ''),
             buildDetailRow('Est. Monthly Requirement:',
                 restaurantData.estMonthlyReq.toString() ?? ''),
             buildDetailRow('Business Year:', restaurantData.bYear ?? ''),
@@ -262,6 +267,12 @@ class BasicDetailsTab extends StatelessWidget {
                               Navigator.of(context).push(MaterialPageRoute(
                                 builder: (context) => AddManagerScreen(
                                   user: userData!,
+                                  isDriver: userData?.type?.toLowerCase() ==
+                                          EmpType.driver
+                                              .getStringValue()
+                                              .toLowerCase()
+                                      ? true
+                                      : false,
                                 ),
                               ));
                             },

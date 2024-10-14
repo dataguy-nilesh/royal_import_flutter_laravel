@@ -12,3 +12,11 @@ class DeleteCartItemLoaded extends CartState {
 }
 
 class DeleteCartItemError extends CartState {}
+
+class CartLoading extends CartState {}
+
+class CartUpdated extends CartState {
+  final bool isProductSelected;
+
+  CartUpdated({required this.isProductSelected});
+}

@@ -4,7 +4,6 @@ import 'package:app/models/order-list.dart';
 import 'package:app/screens/order_details_screen.dart';
 import 'package:app/widgets/loading.dart';
 import 'package:app/widgets/status_card.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +24,10 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
   void initState() {
     context.read<OrderCubit>().orderList();
     super.initState();
+  }
+
+  Future<void> _onRefresh() async {
+    await context.read<OrderCubit>().orderList();
   }
 
   @override
@@ -53,47 +56,45 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
         if (state is OrderListLoading) {
           return const LoadingWidget();
         }
-        return StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('orders').snapshots(),
-            builder: (context, snapshot) {
-              return confirmedList.isEmpty
-                  ? const Center(
-                      child: Text("Empty Orders"),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(10),
-                      itemCount: confirmedList.length,
-                      itemBuilder: (context, index) {
-                        final order = confirmedList[index];
-                        final date = DateTime.parse(
-                            order.orders?.first.createdAt.toString() ?? "");
-                        return StatusCard(
-                          restName: order.orders?.first.user?.withRestaurant
-                                  ?.first.businessName ??
-                              "",
-                          date: DateFormat('dd\nMMM\nyyy').format(date),
-                          acceptedTime: DateFormat('dd MMM, yyy').format(
-                              DateTime.parse(order.orders!.first.updatedAt
-                                      .toString()) ??
-                                  DateTime.now()),
-                          receiptNo: order.receiptNo.toString(),
-                          status: order.orders?.first.status,
-                          acceptedBy:
-                              order.orders?.first.acceptedByUser?.fullname ??
-                                  '',
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    OrderDetailsScreen(order: order),
-                              ),
-                            );
-                          },
+        return RefreshIndicator(
+          onRefresh: _onRefresh, // Trigger refresh on swipe down
+          child: confirmedList.isEmpty
+              ? const Center(
+                  child: Text("Empty Orders"),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(10),
+                  itemCount: confirmedList.length,
+                  itemBuilder: (context, index) {
+                    final order = confirmedList[index];
+                    final date = DateTime.parse(
+                        order.orders?.first.createdAt.toString() ?? "");
+                    return StatusCard(
+                      restName: order.orders?.first.user?.withRestaurant?.first
+                              .businessName ??
+                          "",
+                      date: DateFormat('dd\nMMM\nyyy').format(date),
+                      acceptedTime: DateFormat('dd MMM, yyy').format(
+                          DateTime.parse(
+                                  order.orders!.first.updatedAt.toString()) ??
+                              DateTime.now()),
+                      receiptNo: order.receiptNo.toString(),
+                      status: order.orders?.first.status,
+                      acceptedBy:
+                          order.orders?.first.acceptedByUser?.fullname ?? '',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                OrderDetailsScreen(order: order),
+                          ),
                         );
                       },
                     );
-            });
+                  },
+                ),
+        );
       }),
     );
   }

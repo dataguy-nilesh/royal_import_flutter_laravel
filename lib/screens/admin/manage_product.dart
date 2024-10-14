@@ -9,6 +9,7 @@ import 'package:app/repository/main_category.dart';
 import 'package:app/screens/admin/add_category_type.dart';
 import 'package:app/screens/admin/manage_sub_category.dart';
 import 'package:app/theme/theme_colors.dart';
+import 'package:app/widgets/loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -200,24 +201,32 @@ class _ProductScreenState extends State<ProductScreen> {
                 }
               },
               builder: (context, state) {
-                return ListView.builder(
-                  itemCount: list.length,
-                  itemBuilder: (context, index) => SingleSubCategoryWidget(
-                    list[index],
-                    key: UniqueKey(),
-                    isExpanded:
-                        expandedSubcategories[list[index].id.toString()] ??
-                            false,
-                    onExpandToggle: () {
-                      setState(() {
-                        expandedSubcategories[list[index].id.toString()] =
-                            !(expandedSubcategories[
-                                    list[index].id.toString()] ??
-                                false);
-                      });
-                    },
-                  ),
-                );
+                if (state is CategoryLoading) {
+                  return const LoadingWidget();
+                }
+                return list.isEmpty
+                    ? const Center(
+                        child: Text("No Data Found"),
+                      )
+                    : ListView.builder(
+                        itemCount: list.length,
+                        itemBuilder: (context, index) =>
+                            SingleSubCategoryWidget(
+                          list[index],
+                          key: UniqueKey(),
+                          isExpanded: expandedSubcategories[
+                                  list[index].id.toString()] ??
+                              false,
+                          onExpandToggle: () {
+                            setState(() {
+                              expandedSubcategories[list[index].id.toString()] =
+                                  !(expandedSubcategories[
+                                          list[index].id.toString()] ??
+                                      false);
+                            });
+                          },
+                        ),
+                      );
               },
             ),
           ),
