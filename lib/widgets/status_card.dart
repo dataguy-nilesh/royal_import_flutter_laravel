@@ -29,6 +29,7 @@ class StatusCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Card(
+        color: setBgColor(status ?? ''),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10.0),
         ),
@@ -98,6 +99,21 @@ class StatusCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  setBgColor([String status = "Pending"]) {
+    Color color = darkGrey;
+
+    switch (status) {
+      case "Pending":
+        return color = pending;
+
+      case "Confirmed":
+        return color = confirm;
+
+      case "Canceled":
+        return color = cancel;
+    }
   }
 }
 

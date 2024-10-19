@@ -33,6 +33,11 @@ class PartnerData {
   dynamic idProofUrl;
   String? signature;
   dynamic signatureUrl;
+  String? licenseNo;
+  String? address;
+  String? suburb;
+  String? postcode;
+  String? state;
   String? createdAt;
   String? updatedAt;
   dynamic deletedAt;
@@ -46,6 +51,11 @@ class PartnerData {
       this.idProofUrl,
       this.signature,
       this.signatureUrl,
+      this.licenseNo,
+      this.address,
+      this.suburb,
+      this.postcode,
+      this.state,
       this.createdAt,
       this.updatedAt,
       this.deletedAt});
@@ -59,6 +69,11 @@ class PartnerData {
     idProofUrl = json['id_proofUrl'];
     signature = json['signature'];
     signatureUrl = json['signatureUrl'];
+    licenseNo = json['licenseNo'];
+    address = json['address'];
+    suburb = json['suburb'];
+    postcode = json['postcode'];
+    state = json['state'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
@@ -74,6 +89,11 @@ class PartnerData {
     data['id_proofUrl'] = idProofUrl;
     data['signature'] = signature;
     data['signatureUrl'] = signatureUrl;
+    data['licenseNo'] = licenseNo;
+    data['address'] = address;
+    data['suburb'] = suburb;
+    data['postcode'] = postcode;
+    data['state'] = state;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['deleted_at'] = deletedAt;

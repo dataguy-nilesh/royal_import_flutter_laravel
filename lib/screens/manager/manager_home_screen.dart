@@ -48,6 +48,10 @@ class _ManagerDashboardState extends State<ManagerDashboard> {
     setState(() {});
   }
 
+  Future<void> _onRefresh() async {
+    context.read<OrderCubit>().empOrderList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -221,44 +225,49 @@ class _ManagerDashboardState extends State<ManagerDashboard> {
                         ),
                         const Gap(20),
                         Expanded(
-                          child: list.isEmpty
-                              ? const Center(child: Text("Empty"))
-                              : ListView.builder(
-                                  itemCount: list.length,
-                                  itemBuilder: (context, index) {
-                                    final order = list[index];
-                                    final date = DateTime.parse(order
-                                            .orders?.first.createdAt
-                                            .toString() ??
-                                        "");
-                                    return StatusCard(
-                                      date: DateFormat('dd MMM,\nyyy')
-                                          .format(date),
-                                      receiptNo: order.receiptNo.toString(),
-                                      status: order.orders?.first.status,
-                                      restName: order
-                                              .orders
-                                              ?.first
-                                              .user
-                                              ?.withRestaurant
-                                              ?.first
-                                              .businessName ??
-                                          '',
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                OrderDetailsScreen(
-                                                    order: order),
-                                          ),
-                                        ).then((value) => context
-                                            .read<OrderCubit>()
-                                            .updateEmpOrderList());
-                                      },
-                                    );
-                                  },
-                                ),
+                          child: RefreshIndicator(
+                            onRefresh: _onRefresh,
+                            child: list.isEmpty
+                                ? const Center(child: Text("Empty"))
+                                : ListView.builder(
+                                    itemCount: list.length,
+                                    itemBuilder: (context, index) {
+                                      final order = list[index];
+                                      final date = DateTime.parse(order
+                                              .orders?.first.createdAt
+                                              .toString() ??
+                                          "");
+                                      return StatusCard(
+                                        date: DateFormat('dd MMM,\nyyy')
+                                            .format(date),
+                                        receiptNo: order.receiptNo.toString(),
+                                        status: order.orders?.first.status,
+                                        restName: order.orders!.first.user!
+                                                .withRestaurant!.isNotEmpty
+                                            ? order
+                                                .orders
+                                                ?.first
+                                                .user
+                                                ?.withRestaurant
+                                                ?.first
+                                                .businessName
+                                            : 'NA',
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  OrderDetailsScreen(
+                                                      order: order),
+                                            ),
+                                          ).then((value) => context
+                                              .read<OrderCubit>()
+                                              .updateEmpOrderList());
+                                        },
+                                      );
+                                    },
+                                  ),
+                          ),
                         ),
                       ],
                     ),

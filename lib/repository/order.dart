@@ -75,6 +75,7 @@ class OrderAPI {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json'
     }).then((http.Response response) {
+      log(response.body);
       return OrderListModel.fromJson(jsonDecode(response.body));
     });
   }

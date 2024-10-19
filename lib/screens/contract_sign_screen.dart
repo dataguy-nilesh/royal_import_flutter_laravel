@@ -12,6 +12,7 @@ import 'package:app/models/partner-list.dart';
 import 'package:app/models/restaurant-list.dart';
 import 'package:app/models/user-list.dart';
 import 'package:app/screens/home_screen.dart';
+import 'package:app/screens/view_products_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter/services.dart';
@@ -202,7 +203,7 @@ class _ContractState extends State<Contract> {
                     Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(
-                            builder: (_) => const RestaurantDashboardPage()),
+                            builder: (_) => const ProductsListScreen()),
                         (route) => false);
                   }
                 } else if (state is UpdateResturantContractError) {
@@ -272,7 +273,7 @@ class _ContractState extends State<Contract> {
                             }
 
                             final pdf = await makeContractPdf(
-                                contract, widget.userData, widget.restaurant!);
+                                contract, widget.userData, widget.restaurant!, partnerData);
                             log(pdf!.path.toString());
                             context.read<RestaurantCubit>().updateContract(
                                 widget.restaurant!.id.toString(), pdf);

@@ -22,12 +22,14 @@ import 'package:app/repository/user.dart';
 import 'package:app/screens/splash_screen.dart';
 import 'package:app/theme/app_theme.dart';
 import 'package:app/utils/notification_utils.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:app/repository/order.dart';
+import 'package:app/utils/check_internet.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,8 +38,30 @@ void main() async {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  ConnectivityService? connectivityService;
+  ConnectivityResult? _previousResult;
+
+  @override
+  void initState() {
+    connectivityService = ConnectivityService();
+
+    // navigate();
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    connectivityService?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +89,45 @@ class MyApp extends StatelessWidget {
             create: (_) => MainCategoryCubit(MainCategoryAPI())),
       ],
       child: MaterialApp(
-        title: 'Royal Imports',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: const SplashScreen(),
-      ),
+          title: 'Royal Imports',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          home: const SplashScreen(),
+          builder: (context, child) {
+            return StreamBuilder<ConnectivityResult>(
+              stream: connectivityService?.connectionStatusStream,
+              builder: (context, snapshot) {
+                if (snapshot.hasData &&
+                    snapshot.data == ConnectivityResult.none) {
+                  // No internet connection: show a SnackBar
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('No Internet Connection'),
+                        duration: Duration(
+                            seconds: 2), // Long duration for persistent message
+                        // behavior: SnackBarBehavior.floating,
+                        // action: SnackBarAction(
+                        //   label: 'Dismiss',
+                        //   onPressed: () {
+                        //     ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                        //   },
+                        // ),
+                      ),
+                    );
+                  });
+                } else if (snapshot.hasData &&
+                    snapshot.data != ConnectivityResult.none) {
+                  // Internet connection restored: hide the SnackBar
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  });
+                }
+
+                return child!;
+              },
+            );
+          }),
     );
   }
 }

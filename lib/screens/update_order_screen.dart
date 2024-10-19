@@ -74,6 +74,14 @@ class _UpdateOrderScreenState extends State<UpdateOrderScreen> {
               );
             },
           )),
+          const Gap(15),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 15),
+            child: Text(
+              "Note :- Add Product will not be possible to update the Order, you may have to place the new order.",
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
           BlocListener<OrderCubit, OrderState>(
             listener: (context, state) {
               if (state is UpdateOrderLoading) {

@@ -236,13 +236,12 @@ class BasicDetailsTab extends StatelessWidget {
         child: Column(
           children: [
             buildDetailRow('Business Type:', restaurantData.businessType ?? ''),
-            buildDetailRow(
-                'Business / Company Name:', restaurantData.businessName ?? ''),
+            buildDetailRow('Legal Entity:', restaurantData.businessName ?? ''),
             buildDetailRow('Trading Name:', restaurantData.tradingName ?? ''),
             buildDetailRow(
                 'ABN or ACN:', restaurantData.abnAcn.toString() ?? ''),
             buildDetailRow('Address:', restaurantData.address ?? ''),
-            buildDetailRow('Sub:', restaurantData.sub ?? ''),
+            buildDetailRow('Suburb:', restaurantData.sub ?? ''),
             buildDetailRow('Postcode:', restaurantData.postcode ?? ''),
             buildDetailRow('State:', restaurantData.state ?? ''),
             buildDetailRow('Est. Monthly Requirement:',

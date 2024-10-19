@@ -198,12 +198,11 @@ class Invoice {
                                                   .first.createdAt
                                                   .toString()))),
                                           pw.SizedBox(height: 2),
-                                          pw.Text(acceptedAt == null
+                                          // pw.Text(acceptedAt)
+                                          pw.Text(acceptedAt == ''
                                               ? '-'
                                               : DateFormat.jm().format(
-                                                  DateTime.parse(products
-                                                      .first.acceptedAt
-                                                      .toString()))),
+                                                  DateTime.parse(acceptedAt)))
                                         ]))
                               ])
                         ],

@@ -207,7 +207,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           ),
                         ),
                         icons: Icons.person_2,
-                        title: "Importers",
+                        title: "Customer",
                       ),
                       // OptionCard(
                       //   onTap: () => Navigator.push(

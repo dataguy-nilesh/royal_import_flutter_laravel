@@ -25,8 +25,17 @@ class PartnerAPI {
     });
   }
 
-  Future<PartnerAddModel> add(String resId, String partnerName,
-      String contactNo, File? idProof, File? signature) async {
+  Future<PartnerAddModel> add(
+      String resId,
+      String partnerName,
+      String contactNo,
+      File? idProof,
+      File? signature,
+      String licenseNo,
+      String address,
+      String sub,
+      String postcode,
+      String state) async {
     Uri uri = Uri.parse(APIConst.addPartner);
 
     String? token = await SessionManager().getAPIToken();
@@ -69,6 +78,11 @@ class PartnerAPI {
     }
 
     request.fields['restaurant_id'] = resId;
+    request.fields['licenseNo'] = licenseNo;
+    request.fields['address'] = address;
+    request.fields['suburb'] = sub;
+    request.fields['postcode'] = postcode;
+    request.fields['state'] = state;
 
     var streamResponse = await request.send();
 
@@ -83,7 +97,12 @@ class PartnerAPI {
       String partnerName,
       String contactNo,
       File? idProof,
-      File? signature) async {
+      File? signature,
+      String licenseNo,
+      String address,
+      String sub,
+      String postcode,
+      String state) async {
     Uri uri = Uri.parse('${APIConst.updatePartner}$partnerId?_method=PUT');
 
     String? token = await SessionManager().getAPIToken();
@@ -126,6 +145,11 @@ class PartnerAPI {
     }
 
     request.fields['restaurant_id'] = resId;
+    request.fields['licenseNo'] = licenseNo;
+    request.fields['address'] = address;
+    request.fields['suburb'] = sub;
+    request.fields['postcode'] = postcode;
+    request.fields['state'] = state;
 
     var streamResponse = await request.send();
 

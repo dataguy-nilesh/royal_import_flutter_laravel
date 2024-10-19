@@ -22,12 +22,30 @@ class PartnerCubit extends Cubit<PartnerState> {
     }
   }
 
-  add(String resId, String partnerName, String contactNo, File? idProof,
-      File? signature) async {
+  add(
+      String resId,
+      String partnerName,
+      String contactNo,
+      File? idProof,
+      File? signature,
+      String licenseNo,
+      String address,
+      String sub,
+      String postcode,
+      String state) async {
     try {
       emit(AddPartnerLoading());
       PartnerAddModel partnerAddModel = await partnerAPI.add(
-          resId, partnerName, contactNo, idProof, signature);
+          resId,
+          partnerName,
+          contactNo,
+          idProof,
+          signature,
+          licenseNo,
+          address,
+          sub,
+          postcode,
+          state);
       emit(AddPartnerLoaded(partnerAddModel: partnerAddModel));
     } catch (e) {
       emit(AddPartnerError());
@@ -44,12 +62,32 @@ class PartnerCubit extends Cubit<PartnerState> {
     }
   }
 
-  update(String partnerId, String resId, String partnerName, String contactNo,
-      File? idProof, File? signature) async {
+  update(
+      String partnerId,
+      String resId,
+      String partnerName,
+      String contactNo,
+      File? idProof,
+      File? signature,
+      String licenseNo,
+      String address,
+      String sub,
+      String postcode,
+      String state) async {
     try {
       emit(UpdatePartnerLoading());
       PartnerUpdateModel partnerUpdateModel = await partnerAPI.update(
-          partnerId, resId, partnerName, contactNo, idProof, signature);
+          partnerId,
+          resId,
+          partnerName,
+          contactNo,
+          idProof,
+          signature,
+          address,
+          licenseNo,
+          sub,
+          postcode,
+          state);
       emit(UpdatePartnerLoaded(partnerUpdateModel: partnerUpdateModel));
     } catch (e) {
       emit(UpdatePartnerError());

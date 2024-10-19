@@ -106,56 +106,6 @@ class _RestaurantDrawerState extends State<RestaurantDrawer> {
                 color: black.withOpacity(.5),
               ),
               ListTile(
-                leading: Icon(
-                  Icons.shopping_cart,
-                  color: index == 0 ? white : null,
-                ),
-                title: Text("All Products",
-                    style: TextStyle(color: index == 0 ? white : null)),
-                onTap: () {
-                  setState(() {
-                    index = 0;
-                  });
-                  Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const ProductsListScreen()),
-                      (route) => false);
-                },
-              ),
-              Divider(
-                height: 0,
-                color: black.withOpacity(.5),
-              ),
-              ListTile(
-                  leading: Icon(
-                    Icons.create,
-                    color: index == 1 ? white : null,
-                  ),
-                  title: Text(
-                    "Regular Order",
-                    style: TextStyle(color: index == 1 ? white : null),
-                  ),
-                  onTap: () {
-                    setState(() {
-                      index = 1;
-                    });
-                    getUserDataModel!.data!.restaurant!.isEmpty
-                        ? Fluttertoast.showToast(
-                            msg: 'Please enter restaurant details')
-                        : Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const AddUpdateOrderScreen(),
-                            ),
-                          );
-                  }),
-              Divider(
-                height: 0,
-                color: black.withOpacity(.5),
-              ),
-              ListTile(
                 leading: Icon(Icons.person, color: index == 2 ? white : null),
                 title: Text(
                   "My Profile",
@@ -207,12 +157,62 @@ class _RestaurantDrawerState extends State<RestaurantDrawer> {
                 color: black.withOpacity(.5),
               ),
               ListTile(
+                leading: Icon(
+                  Icons.shopping_cart,
+                  color: index == 0 ? white : null,
+                ),
+                title: Text("All Products",
+                    style: TextStyle(color: index == 0 ? white : null)),
+                onTap: () {
+                  setState(() {
+                    index = 0;
+                  });
+                  Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const ProductsListScreen()),
+                      (route) => false);
+                },
+              ),
+              Divider(
+                height: 0,
+                color: black.withOpacity(.5),
+              ),
+              ListTile(
+                  leading: Icon(
+                    Icons.create,
+                    color: index == 1 ? white : null,
+                  ),
+                  title: Text(
+                    "Regular Order",
+                    style: TextStyle(color: index == 1 ? white : null),
+                  ),
+                  onTap: () {
+                    setState(() {
+                      index = 1;
+                    });
+                    getUserDataModel!.data!.restaurant!.isEmpty
+                        ? Fluttertoast.showToast(
+                            msg: 'Please enter restaurant details')
+                        : Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const AddUpdateOrderScreen(),
+                            ),
+                          );
+                  }),
+              Divider(
+                height: 0,
+                color: black.withOpacity(.5),
+              ),
+              ListTile(
                   leading: Icon(
                     Icons.list,
                     color: index == 3 ? white : null,
                   ),
                   title: Text(
-                    "View Order Status",
+                    "Order Status (View/Edit)",
                     style: TextStyle(color: index == 3 ? white : null),
                   ),
                   onTap: () {

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:app/cubit/order/order-cubit.dart';
 import 'package:app/cubit/order/order-state.dart';
 import 'package:app/models/order-list.dart';
@@ -45,6 +47,7 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
         if (state is OrderListLoaded) {
           if (state.orderListModel.success == true) {
             confirmedList = state.orderListModel.confirmedOrders!;
+            log(confirmedList.toList().toString());
           } else {
             Fluttertoast.showToast(msg: 'Data not found!');
           }
@@ -70,9 +73,12 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                     final date = DateTime.parse(
                         order.orders?.first.createdAt.toString() ?? "");
                     return StatusCard(
-                      restName: order.orders?.first.user?.withRestaurant?.first
-                              .businessName ??
-                          "",
+                      restName:
+                          order.orders!.first.user!.withRestaurant!.isNotEmpty
+                              ? order.orders?.first.user?.withRestaurant?.first
+                                  .businessName
+                              : "Not Available Restaurant",
+                      // restName: order.orders!.first.user!.fullname,
                       date: DateFormat('dd\nMMM\nyyy').format(date),
                       acceptedTime: DateFormat('dd MMM, yyy').format(
                           DateTime.parse(

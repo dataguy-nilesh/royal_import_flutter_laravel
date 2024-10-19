@@ -606,10 +606,11 @@ class _ProductWStateRef extends State<ProductWRef> {
             ),
             InkWell(
               onTap: () {
-                context.read<CartCubit>().deleteCart(widget.cart.id.toString());
-                context
-                    .read<CartCubit>()
-                    .removeProductFromCart(widget.cart.productId.toString());
+                context.read<CartCubit>().deleteCart(widget.cart.id.toString(),
+                    widget.cart.productId.toString());
+                // context
+                //     .read<CartCubit>()
+                //     .removeProductFromCart(widget.cart.productId.toString());
               },
               child: const CircleAvatar(
                 radius: 12,

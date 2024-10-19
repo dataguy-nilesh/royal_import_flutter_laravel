@@ -810,15 +810,15 @@ class _AddSubCategoryDialogState extends State<AddSubCategoryDialog> {
           children: [
             Text(
               widget.subCategory.name != null
-                  ? "Edit Subcategory"
-                  : "Add Subcategory",
+                  ? "Edit Product Type"
+                  : "Add Product Type",
               style: context.titleLarge,
             ),
             const Gap(10),
             TextField(
               maxLength: 30,
               controller: _controller,
-              decoration: const InputDecoration(hintText: "SubCategory Name"),
+              decoration: const InputDecoration(hintText: "Product Type"),
             ),
             const Gap(10),
             SizedBox(
@@ -1057,204 +1057,208 @@ class _BrandsWidgetState extends State<BrandsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        InkWell(
-          // onTap: () => setState(() {
-          //   product = !product;
-          // }),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          InkWell(
+            // onTap: () => setState(() {
+            //   product = !product;
+            // }),
 
-          onTap: widget.onExpandToggle,
-          // onTap: () =>
-          //     context.read<BrandCubit>().expand(widget.brand.id!, !product),
-          child: Container(
-            alignment: Alignment.center,
-            width: SizeConfig.screenWidth * 0.85,
-            height: 35,
-            margin: const EdgeInsets.symmetric(vertical: 3),
-            decoration: BoxDecoration(
-              boxShadow: widget.isExpanded
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: black.withOpacity(0.1),
-                        offset: const Offset(1, 8),
-                        blurRadius: 10,
-                        spreadRadius: 0.8,
-                      )
-                    ],
-              color: grey,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kPrimaryColor, width: 1),
-            ),
-            child: Row(
-              children: [
-                const Gap(10),
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: CustomeText(
-                      text: widget.brand.brand ?? "",
-                      color: black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      textAlign: TextAlign.center,
+            onTap: widget.onExpandToggle,
+            // onTap: () =>
+            //     context.read<BrandCubit>().expand(widget.brand.id!, !product),
+            child: Container(
+              alignment: Alignment.center,
+              width: SizeConfig.screenWidth * 0.85,
+              height: 35,
+              margin: const EdgeInsets.symmetric(vertical: 3),
+              decoration: BoxDecoration(
+                boxShadow: widget.isExpanded
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: black.withOpacity(0.1),
+                          offset: const Offset(1, 8),
+                          blurRadius: 10,
+                          spreadRadius: 0.8,
+                        )
+                      ],
+                color: brandColor,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: kPrimaryColor, width: 1),
+              ),
+              child: Row(
+                children: [
+                  const Gap(10),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: CustomeText(
+                        text: widget.brand.brand ?? "",
+                        color: black,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
-                ),
+                  const Gap(10),
+                  InkWell(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => AddBrandDialog(
+                          brand: widget.brand,
+                          mainCategory: widget.mainCategory,
+                        ),
+                      );
+                    },
+                    child: const Icon(
+                      Icons.edit,
+                      color: kPrimaryColor,
+                      size: 18,
+                    ),
+                  ),
+                  const Gap(10),
+                  InkWell(
+                    onTap: () {
+                      showDeleteDialog(
+                        context: context,
+                        title: "Delete Brand?",
+                        subtitle:
+                            "Are you sure you want to delete subcategory? All Products  under this Brand will be deleted!",
+                        onYesPressed: () async {
+                          context
+                              .read<BrandCubit>()
+                              .delete(widget.brand.id.toString());
+                        },
+                      );
+                    },
+                    child: const Icon(
+                      Icons.delete,
+                      color: kPrimaryColor,
+                      size: 18,
+                    ),
+                  ),
+                  const Gap(10)
+                ],
+              ),
+            ),
+          ),
+          // BlocConsumer<BrandCubit, BrandState>(
+          //   listener: (context, state) {
+          //     log(state.toString());
+          //     if (state is ExpandProduct) {
+          //       id = state.index;
+          //       product = state.expand;
+          //       log(id.toString());
+          //       log(product.toString());
+          //     }
+          //   },
+          //   builder: (context, state) {
+          //     if (product) {
+          //       return SizedBox(
+          //         height: 150,
+          //         child: ListView(
+          //           scrollDirection: Axis.horizontal,
+          //           children: [
+          //             InkWell(
+          //               onTap: () {
+          //                 showDialog(
+          //                   context: context,
+          //                   builder: (context) => AddProductDialogWidget(
+          //                     withBrands: widget.brand,
+          //                     onSuccess: () {
+          //                       // Call the callback to notify the parent
+          //                       widget.onProductAdded();
+          //                     },
+          //                   ),
+          //                 );
+          //               },
+          //               child: Card(
+          //                 child: Padding(
+          //                   padding: const EdgeInsets.symmetric(horizontal: 10),
+          //                   child: Column(
+          //                     mainAxisAlignment: MainAxisAlignment.center,
+          //                     children: const [
+          //                       Icon(Icons.add),
+          //                       Gap(10),
+          //                       Text("Add Product")
+          //                     ],
+          //                   ),
+          //                 ),
+          //               ),
+          //             ),
+
+          //             if (widget.brand.withProducts != null)
+          //               ...widget.brand.withProducts!.reversed
+          //                   .map((e) => ProductCard(
+          //                         e,
+          //                         key: UniqueKey(),
+          //                         withBrands: widget.brand,
+          //                         onSuccess: () {
+          //                           // Call the callback to notify the parent
+          //                           widget.onProductAdded();
+          //                         },
+          //                       ))
+          //                   .toList()
+
+          //             // ...widget.brand.withProducts.reversed
+          //             //     .map((e) => ProductCard(e, key: UniqueKey()))
+          //             //     .toList()
+          //           ],
+          //         ),
+          //       );
+          //     }
+          //     return const SizedBox();
+          //   },
+          // ),
+          if (widget.isExpanded)
+            ListView(
+              // scrollDirection: Axis.horizontal,
+              //   padding: const EdgeInsets.symmetric(horizontal: 15),
+              shrinkWrap: true,
+              children: [
+                if (widget.brand.withProducts != null)
+                  ...widget.brand.withProducts!.reversed
+                      .map((e) => ProductCard(
+                            e,
+                            key: UniqueKey(),
+                            withBrands: widget.brand,
+                            mainCategory: widget.mainCategory,
+                            onSuccess: () {
+                              // Call the callback to notify the parent
+                              widget.onProductAdded();
+                            },
+                          ))
+                      .toList(),
                 const Gap(10),
-                InkWell(
-                  onTap: () {
+                OutlinedButton(
+                  onPressed: () {
                     showDialog(
                       context: context,
-                      builder: (context) => AddBrandDialog(
-                        brand: widget.brand,
+                      builder: (context) => AddProductDialogWidget(
+                        withBrands: widget.brand,
                         mainCategory: widget.mainCategory,
+                        onSuccess: () {
+                          // Call the callback to notify the parent
+                          widget.onProductAdded();
+                        },
                       ),
                     );
                   },
-                  child: const Icon(
-                    Icons.edit,
-                    color: kPrimaryColor,
-                    size: 18,
-                  ),
+                  child: const Text("Add Product"),
                 ),
-                const Gap(10),
-                InkWell(
-                  onTap: () {
-                    showDeleteDialog(
-                      context: context,
-                      title: "Delete Brand?",
-                      subtitle:
-                          "Are you sure you want to delete subcategory? All Products  under this Brand will be deleted!",
-                      onYesPressed: () async {
-                        context
-                            .read<BrandCubit>()
-                            .delete(widget.brand.id.toString());
-                      },
-                    );
-                  },
-                  child: const Icon(
-                    Icons.delete,
-                    color: kPrimaryColor,
-                    size: 18,
-                  ),
-                ),
-                const Gap(10)
+                // ...widget.brand.withProducts.reversed
+                //     .map((e) => ProductCard(e, key: UniqueKey()))
+                //     .toList()
               ],
             ),
-          ),
-        ),
-        // BlocConsumer<BrandCubit, BrandState>(
-        //   listener: (context, state) {
-        //     log(state.toString());
-        //     if (state is ExpandProduct) {
-        //       id = state.index;
-        //       product = state.expand;
-        //       log(id.toString());
-        //       log(product.toString());
-        //     }
-        //   },
-        //   builder: (context, state) {
-        //     if (product) {
-        //       return SizedBox(
-        //         height: 150,
-        //         child: ListView(
-        //           scrollDirection: Axis.horizontal,
-        //           children: [
-        //             InkWell(
-        //               onTap: () {
-        //                 showDialog(
-        //                   context: context,
-        //                   builder: (context) => AddProductDialogWidget(
-        //                     withBrands: widget.brand,
-        //                     onSuccess: () {
-        //                       // Call the callback to notify the parent
-        //                       widget.onProductAdded();
-        //                     },
-        //                   ),
-        //                 );
-        //               },
-        //               child: Card(
-        //                 child: Padding(
-        //                   padding: const EdgeInsets.symmetric(horizontal: 10),
-        //                   child: Column(
-        //                     mainAxisAlignment: MainAxisAlignment.center,
-        //                     children: const [
-        //                       Icon(Icons.add),
-        //                       Gap(10),
-        //                       Text("Add Product")
-        //                     ],
-        //                   ),
-        //                 ),
-        //               ),
-        //             ),
-
-        //             if (widget.brand.withProducts != null)
-        //               ...widget.brand.withProducts!.reversed
-        //                   .map((e) => ProductCard(
-        //                         e,
-        //                         key: UniqueKey(),
-        //                         withBrands: widget.brand,
-        //                         onSuccess: () {
-        //                           // Call the callback to notify the parent
-        //                           widget.onProductAdded();
-        //                         },
-        //                       ))
-        //                   .toList()
-
-        //             // ...widget.brand.withProducts.reversed
-        //             //     .map((e) => ProductCard(e, key: UniqueKey()))
-        //             //     .toList()
-        //           ],
-        //         ),
-        //       );
-        //     }
-        //     return const SizedBox();
-        //   },
-        // ),
-        if (widget.isExpanded)
-          ListView(
-            // scrollDirection: Axis.horizontal,
-            shrinkWrap: true,
-            children: [
-              if (widget.brand.withProducts != null)
-                ...widget.brand.withProducts!.reversed
-                    .map((e) => ProductCard(
-                          e,
-                          key: UniqueKey(),
-                          withBrands: widget.brand,
-                          mainCategory: widget.mainCategory,
-                          onSuccess: () {
-                            // Call the callback to notify the parent
-                            widget.onProductAdded();
-                          },
-                        ))
-                    .toList(),
-              const Gap(10),
-              OutlinedButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => AddProductDialogWidget(
-                      withBrands: widget.brand,
-                      mainCategory: widget.mainCategory,
-                      onSuccess: () {
-                        // Call the callback to notify the parent
-                        widget.onProductAdded();
-                      },
-                    ),
-                  );
-                },
-                child: const Text("Add Product"),
-              ),
-              // ...widget.brand.withProducts.reversed
-              //     .map((e) => ProductCard(e, key: UniqueKey()))
-              //     .toList()
-            ],
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

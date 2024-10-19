@@ -28,6 +28,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import '../constants/enums.dart';
 import '../theme/theme_colors.dart';
+import 'package:open_filex/open_filex.dart';
 import '../utils/session_manager.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
@@ -158,15 +159,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                             .toLowerCase())
                                   // if (order.restaurant?.businessName != null)
                                   CustomeText(
-                                    text: widget
-                                            .order
-                                            .orders
-                                            ?.first
-                                            .user
-                                            ?.withRestaurant
-                                            ?.first
-                                            .businessName ??
-                                        '',
+                                    // text: widget.order.orders!.first.user!
+                                    //         .withRestaurant!.isNotEmpty
+                                    //     ? widget.order.orders!.first.user!
+                                    //         .withRestaurant!.first.businessName
+                                    //     : '',
+                                    text: widget.order.orders!.first.user!
+                                            .withRestaurant!.isNotEmpty
+                                        ? widget.order.orders!.first.user!
+                                            .withRestaurant!.first.businessName
+                                            .toString()
+                                        : 'NA',
                                     color: darkGrey,
                                     textOverflow: TextOverflow.ellipsis,
                                     fontSize: 18,
@@ -426,6 +429,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         Fluttertoast.showToast(msg: "Error");
         return;
       } else {
+        OpenFilex.open(path);
         Fluttertoast.showToast(msg: "Receipt Downloaded in folder $path");
       }
 
@@ -457,8 +461,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             products: widget.order.orders ?? [],
             customerName: widget.order.orders?.first.user?.fullname ?? '',
             customerAddress: widget
-                    .order.orders?.first.user?.withRestaurant?.first.address ??
-                '',
+                    .order.orders!.first.user!.withRestaurant!.isNotEmpty
+                ? widget.order.orders!.first.user!.withRestaurant!.first.address
+                    .toString()
+                : '',
             invoiceNumber: widget.order.receiptNo.toString(),
             tax: 0,
             paymentInfo:
@@ -468,25 +474,58 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             acceptedBy:
                 widget.order.orders?.first.acceptedByUser?.fullname ?? '',
             mainCategoryList: mainCategoryListModel.data!,
-            acceptedAt: widget.order.orders?.first.acceptedAt ?? ''),
+            acceptedAt: type?.toLowerCase() ==
+                    EmpType.driver.getStringValue().toLowerCase()
+                ? widget.order.orders?.first.acceptedAt == null
+                    ? DateTime.now().toString()
+                    : widget.order.orders?.first.acceptedAt.toString()
+                : widget.order.orders?.first.status == 'Pending'
+                    ? ''
+                    : widget.order.orders?.first.acceptedAt == null
+                        ? DateTime.now().toString()
+                        : widget.order.orders?.first.acceptedAt.toString()),
       );
       print("File : ${file?.path}");
+      log("Receipt URL ======> ${widget.order.orders?.first.receiptUrl}");
       try {
         hideLoadingWidget(context);
-        AddReceiptUrlModel addReceiptUrlModel = await OrderAPI()
-            .addReceiptUrl(widget.order.receiptNo.toString(), file);
-        if (addReceiptUrlModel.success == true) {
-          log(type.toString());
-          if (type?.toLowerCase() ==
-              EmpType.driver.getStringValue().toLowerCase()) {
-            ChangeOrderStatusModel orderStatusModel = await OrderAPI().change({
-              'receipt_no': widget.order.receiptNo.toString(),
-              'status': 'Confirmed',
-              'accepted_by': uid.toString()
-            });
-            if (orderStatusModel.success == true) {
-              Navigator.pop(context);
+        if (widget.order.orders?.first.receiptUrl != null) {
+          Navigator.pop(context);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ViewReceiptPage(url: file!.path),
+            ),
+          );
+        } else {
+          AddReceiptUrlModel addReceiptUrlModel = await OrderAPI()
+              .addReceiptUrl(widget.order.receiptNo.toString(), file);
+          if (addReceiptUrlModel.success == true) {
+            log(type.toString());
+            if (type?.toLowerCase() ==
+                    EmpType.driver.getStringValue().toLowerCase() ||
+                (type?.toLowerCase() ==
+                        EmpType.admin.getStringValue().toLowerCase() &&
+                    widget.order.orders?.first.status == 'Confirmed')) {
+              ChangeOrderStatusModel orderStatusModel =
+                  await OrderAPI().change({
+                'receipt_no': widget.order.receiptNo.toString(),
+                'status': 'Confirmed',
+                'accepted_by': uid.toString()
+              });
+              log("Call ===================> ${orderStatusModel.toJson()}");
+              if (orderStatusModel.success == true) {
+                Navigator.pop(context);
 
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ViewReceiptPage(url: file!.path),
+                  ),
+                );
+              }
+            } else {
+              Navigator.pop(context);
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -494,14 +533,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 ),
               );
             }
-          } else {
-            Navigator.pop(context);
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ViewReceiptPage(url: file!.path),
-              ),
-            );
           }
         }
       } catch (e) {

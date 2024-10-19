@@ -154,6 +154,15 @@ class _ProductsListScreenState extends State<ProductsListScreen>
       drawer: const RestaurantDrawer(),
       appBar: AppBar(
         title: const Text('All Products'),
+        // flexibleSpace: Container(
+        //   decoration: const BoxDecoration(
+        //     gradient: LinearGradient(
+        //       colors: [kPrimaryColor, Colors.pinkAccent],
+        //       begin: Alignment.topLeft,
+        //       end: Alignment.bottomRight,
+        //     ),
+        //   ),
+        // ),
         actions: [
           InkWell(
               onTap: () => Navigator.push(
@@ -170,6 +179,7 @@ class _ProductsListScreenState extends State<ProductsListScreen>
       ),
       body: Column(
         children: [
+          const Gap(10),
           categories.isEmpty
               ? const SizedBox()
               : BlocConsumer<MainCategoryCubit, MainCategoryState>(
@@ -185,31 +195,76 @@ class _ProductsListScreenState extends State<ProductsListScreen>
                       context.read<MainCategoryCubit>().selectTabIndex(index);
                     },
 
-                    indicator: null, // Hide the indicator
+                    // indicator: null,
+                    indicator: BoxDecoration(
+                      color: kPrimaryColor,
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+
                     tabs: (categories
                           ..sort((a, b) => a.position!.compareTo(b.position!)))
                         .where((category) => category.position != null)
                         .map((category) {
                       int index = categories.indexOf(category);
+                      bool isSelected = selectedIndex == index;
+                      // return Tab(
+                      //   child: Container(
+                      //     height: 35,
+                      //     padding: const EdgeInsets.symmetric(horizontal: 30),
+                      //     margin: const EdgeInsets.symmetric(horizontal: 4),
+                      //     alignment: Alignment.center,
+                      //     decoration: BoxDecoration(
+                      //       color:
+                      //           selectedIndex == index ? kPrimaryColor : grey,
+                      //       borderRadius: BorderRadius.circular(10),
+                      //     ),
+                      //     child: Text(
+                      //       category.mainCategoryName!,
+                      //       style: TextStyle(
+                      //         fontSize: 18,
+                      //         fontWeight: FontWeight.w500,
+                      //         color: selectedIndex == index
+                      //             ? Colors.white
+                      //             : Colors.black,
+                      //       ),
+                      //     ),
+                      //   ),
+                      // );
+
                       return Tab(
                         child: Container(
-                          height: 35,
-                          padding: const EdgeInsets.symmetric(horizontal: 30),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 30, vertical: 10),
                           margin: const EdgeInsets.symmetric(horizontal: 4),
-                          alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color:
-                                selectedIndex == index ? kPrimaryColor : grey,
-                            borderRadius: BorderRadius.circular(10),
+                            color: isSelected
+                                ? kPrimaryColor
+                                : grey, // Background for selected/unselected
+                            borderRadius: BorderRadius.circular(25),
+                            // border: isSelected
+                            //     ? null
+                            //     : Border.all(
+                            //         color: Colors
+                            //             .grey, // Border for unselected tab
+                            //         width: 1.5,
+                            //       ),
                           ),
                           child: Text(
                             category.mainCategoryName!,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w500,
-                              color: selectedIndex == index
-                                  ? Colors.white
-                                  : Colors.black,
+                              color:
+                                  selectedIndex == categories.indexOf(category)
+                                      ? Colors.white
+                                      : Colors.black,
                             ),
                           ),
                         ),
@@ -227,7 +282,9 @@ class _ProductsListScreenState extends State<ProductsListScreen>
                   child: TabBarView(
                     controller: _tabController,
                     physics: const NeverScrollableScrollPhysics(),
-                    children: categories
+                    children: (categories
+                          ..sort((a, b) => a.position!.compareTo(b.position!)))
+                        .where((category) => category.position != null)
                         .map((e) => SingleCategoryWidget(
                               key: UniqueKey(),
                               mainCatName: e.id.toString(),
@@ -451,7 +508,7 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
     return widget.subCategory.withBrands!.isEmpty
         ? const SizedBox()
         : Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            padding: const EdgeInsets.only(left: 15, right: 15, top: 10),
             child: Column(
               children: [
                 InkWell(
@@ -536,37 +593,6 @@ class BrandListWidget extends StatelessWidget {
               ),
             ),
           );
-    // return StreamBuilder(
-    //   stream: FirebaseFirestore.instance
-    //       .collection("brands")
-    //       .where("subCategory", isEqualTo: subcategory.ref)
-    //       .snapshots(),
-    //   builder: (context, snapshot) {
-    //     if (snapshot.hasData) {
-    //       final brands =
-    //           snapshot.data!.docs.map((e) => Brand.fromMap(e.data())).toList();
-    //       if (brands.isNotEmpty) {
-    //         return Column(
-    //           mainAxisSize: MainAxisSize.min,
-    //           children: brands.map((e) => BrandsWidget(brand: e)).toList(),
-    //         );
-    //       } else {
-    //         return Card(
-    //           child: Padding(
-    //             padding: const EdgeInsets.all(8.0),
-    //             child: Row(
-    //               mainAxisAlignment: MainAxisAlignment.center,
-    //               children: const [
-    //                 Text("Empty"),
-    //               ],
-    //             ),
-    //           ),
-    //         );
-    //       }
-    //     }
-    //     return Container();
-    //   },
-    // );
   }
 }
 
@@ -618,7 +644,7 @@ class _BrandsWidgetState extends State<BrandsWidget> {
                               spreadRadius: 0.8,
                             )
                           ],
-                    color: grey,
+                    color: brandColor,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: kPrimaryColor, width: 1),
                   ),
@@ -656,33 +682,156 @@ class _BrandsWidgetState extends State<BrandsWidget> {
                         ),
                       )
                     : Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Wrap(
-                                runSpacing: 10,
-                                spacing: 10,
-                                alignment: WrapAlignment.start,
-                                crossAxisAlignment: WrapCrossAlignment.start,
-                                children: (widget.brand.withProducts!
-                                      ..sort((a, b) => a.desc!.compareTo(b
-                                          .desc!))) // Sort by 'desc' in ascending order
-                                    .map(
-                                        (e) => ProductCard(e, key: UniqueKey()))
-                                    .toList(),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                const Gap(10)
+                        padding:
+                            const EdgeInsets.only(left: 10, top: 5, right: 10),
+                        // child: Row(
+                        //   children: [
+                        //     Expanded(
+                        //       child: Wrap(
+                        //         runSpacing: 10,
+                        //         spacing: 10,
+                        //         alignment: WrapAlignment.start,
+                        //         crossAxisAlignment: WrapCrossAlignment.start,
+                        //         children: (widget.brand.withProducts!
+                        //               ..sort((a, b) => a.desc!.compareTo(b
+                        //                   .desc!))) // Sort by 'desc' in ascending order
+                        //             .map(
+                        //                 (e) => ProductCard(e, key: UniqueKey()))
+                        //             .toList(),
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: (widget.brand.withProducts!
+                                ..sort((a, b) => a.desc!.compareTo(b
+                                    .desc!))) // Sort by 'desc' in ascending order
+                              .map((e) => ProductCard(e, key: UniqueKey()))
+                              .toList(),
+                        )),
               ]
             ],
           );
   }
 }
+
+// class ProductCard extends StatefulWidget {
+//   final WithProducts product;
+
+//   const ProductCard(this.product, {super.key});
+
+//   @override
+//   State<ProductCard> createState() => _ProductCardState();
+// }
+
+// class _ProductCardState extends State<ProductCard> {
+//   bool selectedProduct = false;
+
+//   @override
+//   void initState() {
+//     super.initState();
+
+//     context.read<CartCubit>().checkProductInCart(widget.product.id.toString());
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return BlocConsumer<CartCubit, CartState>(
+//       listener: (context, state) {
+//         log(state.toString());
+//         if (state is CartLoading) {
+//         } else if (state is CartUpdated) {
+//           log("State : ${state.isProductSelected.toString()}");
+//           selectedProduct = state.isProductSelected;
+//         }
+//       },
+//       builder: (context, state) {
+//         return InkWell(
+//           onTap: () async {
+//             if (selectedProduct) {
+//               log(widget.product.id.toString());
+//               context
+//                   .read<CartCubit>()
+//                   .removeProductFromCart(widget.product.id.toString());
+//             } else {
+//               context.read<CartCubit>().addProductToCart(
+//                   widget.product.id.toString(),
+//                   widget.product.mainCategoryId.toString());
+//             }
+//           },
+//           child: Container(
+//             padding: const EdgeInsets.all(10),
+//             width: (SizeConfig.screenWidth * 0.4),
+//             decoration: BoxDecoration(
+//                 color: selectedProduct ? white : grey,
+//                 borderRadius: BorderRadius.circular(15),
+//                 border: selectedProduct
+//                     ? Border.all(color: kPrimaryColor, width: 3)
+//                     : null,
+//                 boxShadow: selectedProduct
+//                     ? null
+//                     : [
+//                         BoxShadow(
+//                           color: black.withOpacity(0.1),
+//                           offset: const Offset(1, 1),
+//                           blurRadius: 2,
+//                           spreadRadius: 0.8,
+//                         )
+//                       ]),
+//             child: Stack(
+//               children: [
+//                 Row(
+//                   children: [
+//                     const Gap(10),
+//                     Expanded(
+//                       child: Align(
+//                         alignment:
+//                             Alignment.centerLeft, // Align text to the left
+//                         child: CustomeText(
+//                           text: widget.product.desc ?? '',
+//                           color: kPrimaryColor,
+//                           fontWeight: FontWeight.w700,
+//                           textAlign:
+//                               TextAlign.start, // Text starts from the left
+//                         ),
+//                       ),
+//                     ),
+//                     const Gap(10),
+//                     // state is CartLoading
+//                     //     ? const SizedBox(
+//                     //         width: 10, height: 10, child: LoadingWidget())
+//                     //     :
+//                     Container(
+//                       decoration: BoxDecoration(
+//                         color: selectedProduct ? white : grey,
+//                         borderRadius: const BorderRadius.only(
+//                           bottomLeft: Radius.circular(4),
+//                         ),
+//                       ),
+//                       child: Icon(
+//                         selectedProduct
+//                             ? Icons.check_box
+//                             : Icons.check_box_outline_blank,
+//                         color: kPrimaryColor,
+//                         size: 20,
+//                       ),
+//                     ),
+//                   ],
+//                 ),
+//               ],
+//             ),
+//           ),
+//         );
+//       },
+//     );
+//   }
+
+//   @override
+//   void dispose() {
+//     super.dispose();
+//   }
+// }
 
 class ProductCard extends StatefulWidget {
   final WithProducts product;
@@ -699,7 +848,7 @@ class _ProductCardState extends State<ProductCard> {
   @override
   void initState() {
     super.initState();
-
+    // Check if the product is in the cart when the widget is initialized
     context.read<CartCubit>().checkProductInCart(widget.product.id.toString());
   }
 
@@ -708,94 +857,102 @@ class _ProductCardState extends State<ProductCard> {
     return BlocConsumer<CartCubit, CartState>(
       listener: (context, state) {
         log(state.toString());
-        if (state is CartLoading) {
-        } else if (state is CartUpdated) {
-          log("State : ${state.isProductSelected.toString()}");
+
+        if (state is CartUpdated &&
+            state.productId == widget.product.id.toString()) {
+          log("State Product Id : ${state.productId.toString()} product id : ${widget.product.id.toString()}  is Selected : ${state.isProductSelected}");
+
+          // setState(() {
           selectedProduct = state.isProductSelected;
+          // });
         }
       },
       builder: (context, state) {
-        return InkWell(
-          onTap: () async {
-            if (selectedProduct) {
-              context
-                  .read<CartCubit>()
-                  .removeProductFromCart(widget.product.id.toString());
-            } else {
-              context.read<CartCubit>().addProductToCart(
-                  widget.product.id.toString(),
-                  widget.product.mainCategoryId.toString());
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            width: (SizeConfig.screenWidth * 0.4),
-            decoration: BoxDecoration(
-                color: selectedProduct ? white : grey,
-                borderRadius: BorderRadius.circular(15),
-                border: selectedProduct
-                    ? Border.all(color: kPrimaryColor, width: 3)
-                    : null,
-                boxShadow: selectedProduct
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: black.withOpacity(0.1),
-                          offset: const Offset(1, 1),
-                          blurRadius: 2,
-                          spreadRadius: 0.8,
-                        )
-                      ]),
-            child: Stack(
-              children: [
-                Row(
-                  children: [
-                    const Gap(10),
-                    Expanded(
-                      child: Align(
-                        alignment:
-                            Alignment.centerLeft, // Align text to the left
-                        child: CustomeText(
-                          text: widget.product.desc ?? '',
-                          color: kPrimaryColor,
-                          fontWeight: FontWeight.w700,
-                          textAlign:
-                              TextAlign.start, // Text starts from the left
+        bool isLoading = state is CartLoading &&
+            state.loadingProductId == widget.product.id.toString();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: InkWell(
+            onTap: () async {
+              if (selectedProduct) {
+                context
+                    .read<CartCubit>()
+                    .removeProductFromCart(widget.product.id.toString());
+              } else {
+                context.read<CartCubit>().addProductToCart(
+                    widget.product.id.toString(),
+                    widget.product.mainCategoryId.toString());
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  //color: selectedProduct ? white : grey,
+                  color: white,
+                  borderRadius: BorderRadius.circular(15),
+                  border: selectedProduct
+                      ? Border.all(color: kPrimaryColor, width: 3)
+                      : null,
+                  boxShadow: selectedProduct
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: black.withOpacity(0.1),
+                            offset: const Offset(1, 1),
+                            blurRadius: 2,
+                            spreadRadius: 0.8,
+                          )
+                        ]),
+              child: Stack(
+                children: [
+                  Row(
+                    children: [
+                      const Gap(10),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: CustomeText(
+                            text: widget.product.desc ?? '',
+                            color: kPrimaryColor,
+                            fontWeight: FontWeight.w700,
+                            textAlign: TextAlign.start,
+                          ),
                         ),
                       ),
-                    ),
-                    const Gap(10),
-                    state is CartLoading
-                        ? const SizedBox(
-                            width: 10, height: 10, child: LoadingWidget())
-                        : Container(
-                            decoration: BoxDecoration(
-                              color: selectedProduct ? white : grey,
-                              borderRadius: const BorderRadius.only(
-                                bottomLeft: Radius.circular(4),
-                              ),
-                            ),
-                            child: Icon(
-                              selectedProduct
-                                  ? Icons.check_box
-                                  : Icons.check_box_outline_blank,
-                              color: kPrimaryColor,
-                              size: 20,
-                            ),
+                      const Gap(10),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: selectedProduct ? white : grey,
+                          borderRadius: const BorderRadius.only(
+                            bottomLeft: Radius.circular(4),
                           ),
-                  ],
-                ),
-              ],
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.0,
+                                  color: kPrimaryColor,
+                                ),
+                              )
+                            : Icon(
+                                selectedProduct
+                                    ? Icons.check_box
+                                    : Icons.check_box_outline_blank,
+                                color: kPrimaryColor,
+                                size: 20,
+                              ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
       },
     );
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 }
 

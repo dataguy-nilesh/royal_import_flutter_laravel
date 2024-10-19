@@ -1,6 +1,6 @@
 class APIConst {
-  static String baseUrl = 'http://192.168.1.206:8000';
-  // static String baseUrl = 'https://researchinsightify.com';
+  // static String baseUrl = 'http://192.168.1.206:8000';
+  static String baseUrl = 'https://researchinsightify.com';
   static String registration = '$baseUrl/api/register';
   static String login = '$baseUrl/api/login';
   static String getUser = '$baseUrl/api/_users/';

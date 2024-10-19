@@ -36,22 +36,25 @@ class _SplashScreenState extends State<SplashScreen> {
 
         if (loginModel != null) {
           SessionManager().setUserId(loginModel.data?.id.toString() ?? '');
-          Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) {
-            switch (loginModel.data?.type?.toLowerCase()) {
-              case 'admin':
-                return const AdminDashboard();
-              case 'retailer':
-                return const ProductsListScreen();
-              case 'restaurant':
-                return const ProductsListScreen();
-              case 'wholesaler':
-                return const ProductsListScreen();
-              case 'driver':
-                return const ManagerDashboard();
-              default:
-                throw Exception('Unknown employee type');
-            }
-          }), (route) => false);
+          if (mounted) {
+            Navigator.pushAndRemoveUntil(context,
+                MaterialPageRoute(builder: (_) {
+              switch (loginModel.data?.type?.toLowerCase()) {
+                case 'admin':
+                  return const AdminDashboard();
+                case 'retailer':
+                  return const ProductsListScreen();
+                case 'restaurant':
+                  return const ProductsListScreen();
+                case 'wholesaler':
+                  return const ProductsListScreen();
+                case 'driver':
+                  return const ManagerDashboard();
+                default:
+                  throw Exception('Unknown employee type');
+              }
+            }), (route) => false);
+          }
         } else {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const LoginScreen()),

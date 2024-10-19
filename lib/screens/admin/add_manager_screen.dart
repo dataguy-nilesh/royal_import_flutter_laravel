@@ -109,9 +109,11 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          "${widget.user == null ? 'Add' : "Edit"} User",
-        ),
+        title: widget.isDriver
+            ? Text("${widget.user == null ? 'Add' : 'Edit'} User")
+            : Text(
+                "${widget.user == null ? 'Add' : "Edit"} Customer",
+              ),
       ),
       body: SafeArea(
         child: Stack(
@@ -253,9 +255,12 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
                                     ))
                                 .toList(),
                         style: const TextStyle(fontSize: 16, color: black),
-                        decoration: const InputDecoration(
-                          labelText: 'Select Type',
-                          contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                        decoration: InputDecoration(
+                          labelText: widget.isDriver
+                              ? 'Select Type'
+                              : 'Select Customer Type',
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 10),
                         ),
                         onChanged: (value) {
                           loginType = value ?? EmpType.driver;
@@ -324,7 +329,7 @@ class _AddManagerScreenState extends State<AddManagerScreen> {
                       },
                       child: ElevatedButton(
                         onPressed: registerUser,
-                        child: Text(widget.user == null ? 'Add' : "Edit"),
+                        child: Text(widget.user == null ? 'Add' : "Update"),
                       ),
                     ),
                     const Gap(16.0),

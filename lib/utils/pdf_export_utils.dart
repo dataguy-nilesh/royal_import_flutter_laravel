@@ -2,6 +2,8 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:app/constants/strings.dart';
+import 'package:app/models/partner-list.dart';
 import 'package:app/models/restaurant-list.dart';
 import 'package:app/models/user-list.dart';
 import 'package:dio/dio.dart';
@@ -10,6 +12,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart';
+import 'package:printing/printing.dart';
 
 class Partner {
   String name;
@@ -23,19 +26,21 @@ class Partner {
 }
 
 Future<File?> makeContractPdf(String contract, UserData owner,
-    ResturantDetailsData restaurantData) async {
+    ResturantDetailsData restaurantData, List<PartnerData> partnerData) async {
   //
   final pdf = Document();
   //
   final list = <Partner>[];
-  //
-  // for (var partner in restaurantData.partners) {
-  //   final netImage = await networkImage(partner.signUrl);
-  //   list.add(Partner(
-  //       name: partner.name,
-  //       image: netImage,
-  //       date: DateFormat("dd MMM,yyyy").format(partner.dateTime)));
-  // }
+
+  for (var partner in partnerData) {
+    final netImage =
+        await networkImage('${APIConst.signature}${partner.signature}');
+    list.add(Partner(
+        name: partner.partnerName ?? '',
+        image: netImage,
+        date: DateFormat("dd MMM,yyyy")
+            .format(DateTime.parse(partner.updatedAt.toString()))));
+  }
 
   pdf.addPage(
     MultiPage(
@@ -149,16 +154,20 @@ Future<String?> download(String url, String ext) async {
       String tempPath = dirDownload.path;
       var filePath = '$tempPath/${DateTime.now().microsecondsSinceEpoch}.$ext';
       await Dio().download(url, filePath);
+
+      // Save the file to external storage for Android
+      String? externalPath;
       try {
         if (Platform.isAndroid) {
-          await Dio().download(url,
-              "/storage/emulated/0/Download/${DateTime.now().microsecondsSinceEpoch}.$ext");
+          externalPath =
+              "/storage/emulated/0/Download/${DateTime.now().microsecondsSinceEpoch}.$ext";
+          await Dio().download(url, externalPath);
         }
       } catch (e) {
         Fluttertoast.showToast(msg: "Failed to Download");
       }
 
-      return filePath;
+      return externalPath ?? filePath;
     }
     return null;
   } catch (e) {
@@ -166,3 +175,31 @@ Future<String?> download(String url, String ext) async {
     return null;
   }
 }
+
+
+// Future<String?> download(String url, String ext) async {
+//   log(url.toString());
+//   try {
+//     Directory? dirDownload = await getTemporaryDirectory();
+
+//     if (dirDownload.existsSync()) {
+//       String tempPath = dirDownload.path;
+//       var filePath = '$tempPath/${DateTime.now().microsecondsSinceEpoch}.$ext';
+//       await Dio().download(url, filePath);
+//       try {
+//         if (Platform.isAndroid) {
+//           await Dio().download(url,
+//               "/storage/emulated/0/Download/${DateTime.now().microsecondsSinceEpoch}.$ext");
+//         }
+//       } catch (e) {
+//         Fluttertoast.showToast(msg: "Failed to Download");
+//       }
+
+//       return filePath;
+//     }
+//     return null;
+//   } catch (e) {
+//     Fluttertoast.showToast(msg: "Some error ${e.toString()}");
+//     return null;
+//   }
+// }

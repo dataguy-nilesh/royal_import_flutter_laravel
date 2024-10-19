@@ -80,6 +80,7 @@ class _ManageProductScreenState extends State<ManageProductScreen>
       ),
       body: Column(
         children: [
+          const Gap(10),
           categories.isEmpty
               ? const SizedBox()
               : BlocConsumer<MainCategoryCubit, MainCategoryState>(
@@ -94,32 +95,67 @@ class _ManageProductScreenState extends State<ManageProductScreen>
                     onTap: (index) {
                       context.read<MainCategoryCubit>().selectTabIndex(index);
                     },
-
-                    indicator: null, // Hide the indicator
+                    indicator: BoxDecoration(
+                      color: kPrimaryColor,
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
                     tabs: (categories
                           ..sort((a, b) => a.position!.compareTo(b.position!)))
                         .where((category) => category.position != null)
                         .map((category) {
                       int index = categories.indexOf(category);
-                      return Tab(
+                      bool isSelected = selectedIndex == index;
+                      return
+                          //  Tab(
+                          //   child: Container(
+                          //     height: 35,
+                          //     padding: const EdgeInsets.symmetric(horizontal: 30),
+                          //     margin: const EdgeInsets.symmetric(horizontal: 4),
+                          //     alignment: Alignment.center,
+                          //     decoration: BoxDecoration(
+                          //       color:
+                          //           selectedIndex == index ? kPrimaryColor : grey,
+                          //       borderRadius: BorderRadius.circular(10),
+                          //     ),
+                          //     child: Text(
+                          //       category.mainCategoryName!,
+                          //       style: TextStyle(
+                          //         fontSize: 18,
+                          //         fontWeight: FontWeight.w500,
+                          //         color: selectedIndex == index
+                          //             ? Colors.white
+                          //             : Colors.black,
+                          //       ),
+                          //     ),
+                          //   ),
+                          // );
+                          Tab(
                         child: Container(
-                          height: 35,
-                          padding: const EdgeInsets.symmetric(horizontal: 30),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 30, vertical: 10),
                           margin: const EdgeInsets.symmetric(horizontal: 4),
-                          alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color:
-                                selectedIndex == index ? kPrimaryColor : grey,
-                            borderRadius: BorderRadius.circular(10),
+                            color: isSelected
+                                ? kPrimaryColor
+                                : grey, // Background for selected/unselected
+                            borderRadius: BorderRadius.circular(25),
                           ),
                           child: Text(
                             category.mainCategoryName!,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w500,
-                              color: selectedIndex == index
-                                  ? Colors.white
-                                  : Colors.black,
+                              color:
+                                  selectedIndex == categories.indexOf(category)
+                                      ? Colors.white
+                                      : Colors.black,
                             ),
                           ),
                         ),
@@ -127,7 +163,6 @@ class _ManageProductScreenState extends State<ManageProductScreen>
                     }).toList(),
                     labelPadding: EdgeInsets.zero,
                     indicatorColor: Colors.transparent,
-
                     padding: EdgeInsets.zero,
                   );
                 }),
@@ -137,7 +172,10 @@ class _ManageProductScreenState extends State<ManageProductScreen>
                   child: TabBarView(
                       physics: const NeverScrollableScrollPhysics(),
                       controller: _tabController,
-                      children: categories
+                      children: (categories
+                            ..sort(
+                                (a, b) => a.position!.compareTo(b.position!)))
+                          .where((category) => category.position != null)
                           .map((e) => ProductScreen(
                                 key: UniqueKey(),
                                 mainCategoryData: e,
@@ -244,7 +282,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   ),
                 );
               },
-              child: const Text("Add Subcategory"),
+              child: const Text("Add Product Type"),
             ),
           ),
         ],

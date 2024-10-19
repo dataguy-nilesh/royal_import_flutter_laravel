@@ -48,10 +48,10 @@ class OrderCubit extends Cubit<OrderState> {
   }
 
   orderList() async {
-    try {
-      emit(OrderListLoading());
-      OrderListModel orderListModel = await orderAPI.list();
-      emit(OrderListLoaded(orderListModel: orderListModel));
+     try {
+    emit(OrderListLoading());
+    OrderListModel orderListModel = await orderAPI.list();
+    emit(OrderListLoaded(orderListModel: orderListModel));
     } catch (e) {
       emit(OrderListError());
     }
@@ -119,13 +119,13 @@ class OrderCubit extends Cubit<OrderState> {
   }
 
   updateOrder(String receiptNo, List<Map<String, dynamic>> list) async {
-    //try {
-    emit(UpdateOrderLoading());
-    UpdateOrderModel updateOrderModel =
-        await orderAPI.updateOrder(receiptNo, list);
-    emit(UpdateOrderLoaded(updateOrderModel: updateOrderModel));
-    // } catch (e) {
-    //   emit(UpdateOrderError());
-    // }
+    try {
+      emit(UpdateOrderLoading());
+      UpdateOrderModel updateOrderModel =
+          await orderAPI.updateOrder(receiptNo, list);
+      emit(UpdateOrderLoaded(updateOrderModel: updateOrderModel));
+    } catch (e) {
+      emit(UpdateOrderError());
+    }
   }
 }

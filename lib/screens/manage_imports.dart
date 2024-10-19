@@ -35,7 +35,7 @@ class _ManageImportsScreenState extends State<ManageImportsScreen> {
     return Scaffold(
         appBar: AppBar(
           elevation: 1,
-          title: const Text("Manage Importers"),
+          title: const Text("Manage Customer"),
         ),
         floatingActionButton: FloatingActionButton(
             onPressed: () {

@@ -5,7 +5,7 @@ import 'package:app/models/login.dart';
 import 'package:app/models/restaurant-list.dart';
 import 'package:app/cubit/restaurant/restaurant-cubit.dart';
 import 'package:app/cubit/restaurant/restaurant-state.dart';
-import 'package:app/screens/home_screen.dart';
+import 'package:app/screens/view_products_screen.dart';
 import 'package:app/theme/theme_colors.dart';
 import 'package:app/utils/session_manager.dart';
 import 'package:flutter/material.dart';
@@ -126,7 +126,7 @@ class _AddRestaurantDetailsScreenState
       Fluttertoast.showToast(msg: 'Please enter trading name');
       return;
     } else if (_businessNameController.text.isEmpty) {
-      Fluttertoast.showToast(msg: 'Please enter business name');
+      Fluttertoast.showToast(msg: 'Please enter legal entity name');
       return;
     } else if (_abnOrAcnController.text.isEmpty) {
       Fluttertoast.showToast(msg: 'Please enter ABN or ACN');
@@ -269,11 +269,11 @@ class _AddRestaurantDetailsScreenState
 
                   TextFormField(
                     controller: _businessNameController,
-                    decoration: const InputDecoration(
-                        labelText: 'Business / Company Name'),
+                    decoration:
+                        const InputDecoration(labelText: 'Legal Entity'),
                     validator: (value) {
                       if (value?.isEmpty ?? true) {
-                        return 'Please enter the business name';
+                        return 'Please enter the legal entity name';
                       }
                       return null;
                     },
@@ -319,10 +319,10 @@ class _AddRestaurantDetailsScreenState
                   const Gap(10),
                   TextFormField(
                     controller: _subController,
-                    decoration: const InputDecoration(labelText: 'Sub'),
+                    decoration: const InputDecoration(labelText: 'Suburb'),
                     validator: (value) {
                       if (value?.isEmpty ?? true) {
-                        return 'Please enter the sub';
+                        return 'Please enter the suburb';
                       }
                       return null;
                     },
@@ -408,7 +408,7 @@ class _AddRestaurantDetailsScreenState
                     Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(
-                            builder: (_) => const RestaurantDashboardPage()),
+                            builder: (_) => const ProductsListScreen()),
                         (route) => false);
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(

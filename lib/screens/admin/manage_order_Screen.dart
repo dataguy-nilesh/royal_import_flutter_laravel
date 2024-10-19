@@ -124,9 +124,10 @@ class _ManagerOrderScreenState extends State<ManagerOrderScreen>
                 final order = orders[index];
 
                 return StatusCard(
-                  restName: order.orders?.first.user?.withRestaurant?.first
-                          .businessName ??
-                      '',
+                  restName: order.orders!.first.user!.withRestaurant!.isNotEmpty
+                      ? order.orders?.first.user?.withRestaurant?.first
+                          .businessName
+                      : 'Not Available',
                   date: DateFormat('dd MMM,\nyyy').format(DateTime.parse(
                       '${order.orders?.first.createdAt.toString()}')),
                   receiptNo: order.receiptNo.toString(),
