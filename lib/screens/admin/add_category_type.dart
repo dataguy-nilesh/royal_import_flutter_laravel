@@ -255,9 +255,9 @@ class _AddMainCategoryDialogState extends State<AddMainCategoryDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              widget.subCategory.name != null
-                  ? "Edit Subcategory"
-                  : "Add Subcategory",
+              widget.subCategory.mainCategory != null
+                  ? "Edit Main Category"
+                  : "Add Main Category",
               style: context.titleLarge,
             ),
             const Gap(10),
@@ -299,8 +299,9 @@ class _AddMainCategoryDialogState extends State<AddMainCategoryDialog> {
                             const MaterialStatePropertyAll(kPrimaryColor),
                         foregroundColor: const MaterialStatePropertyAll(white),
                       ),
-                      child: Text(
-                          widget.subCategory.name != null ? "Update" : "Add"),
+                      child: Text(widget.subCategory.mainCategory != null
+                          ? "Update"
+                          : "Add"),
                     ),
                   ),
                 ],

@@ -42,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
               switch (loginModel.data?.type?.toLowerCase()) {
                 case 'admin':
                   return const AdminDashboard();
-                case 'retailer':
+                case 'retail shop':
                   return const ProductsListScreen();
                 case 'restaurant':
                   return const ProductsListScreen();

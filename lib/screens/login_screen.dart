@@ -199,7 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         switch (state.loginModel.data?.type?.toLowerCase()) {
                           case 'admin':
                             return const AdminDashboard();
-                          case 'retailer':
+                          case 'retail shop':
                             return const ProductsListScreen();
                           case 'restaurant':
                             return const ProductsListScreen();

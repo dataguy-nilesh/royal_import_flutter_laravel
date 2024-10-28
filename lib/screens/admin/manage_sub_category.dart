@@ -516,9 +516,13 @@ class _SingleSubCategoryWidgetState extends State<SingleSubCategoryWidget> {
                       builder: (_) => const LoadingWidget());
                 } else if (state is UpdateBrandLoaded) {
                   Navigator.pop(context);
-                  if (state.updateBrandModel.success!) {
+                  if (state.updateBrandModel.success == true) {
                     context.read<CategoryCubit>().updatedList(
                         widget.subCategory.mainCategoryId.toString());
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content:
+                            Text(state.updateBrandModel.message.toString())));
                   }
                 } else if (state is UpdateBrandError) {
                   Navigator.pop(context);
